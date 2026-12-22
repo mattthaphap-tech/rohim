@@ -1,4 +1,2 @@
-import { Config } from "@remotion/cli/config";
-
-Config.setVideoImageFormat("jpeg");
-Config.setOverwriteOutput(true);
+import {Config} from '@remotion/cli/config';
+Config.setChromiumOpenGlRenderer('angle');
