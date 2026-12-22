@@ -727,7 +727,7 @@ function Caping() {
   ];
   const rusuk = Array.from({ length: 28 }, (_, i) => (i / 28) * Math.PI * 2);
   return (
-    <group position={[0, 0.118, -0.008]} rotation={[0.07, 0, 0.035]}>
+    <group position={[0, 0.165, -0.03]} rotation={[-0.14, 0, 0.035]}>
       {/* Anyaman dasar: kerucut melengkung dua sisi */}
       <mesh geometry={GEO_CAPING} scale={[1, 1, 0.96]} castShadow>
         <meshStandardMaterial color="#c2a068" roughness={0.92} side={DoubleSide} />
