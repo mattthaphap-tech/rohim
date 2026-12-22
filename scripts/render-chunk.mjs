@@ -16,5 +16,5 @@ if(arg==='captions'){
   const idx=[0,411,822,1233,1644,2055,2466,2877].indexOf(start);
   const [a,b]=ranges[idx<0?0:idx];
   fs.mkdirSync('out/rohim/chunks',{recursive:true});
-  run(`npx remotion render src/index.ts AsalMula out/rohim/chunks/chunk-${start}-${end}.mp4 --frames=${a}-${b} --gl=swangle --concurrency=2 --image-format=jpeg --jpeg-quality=90 --codec=h264 --crf=18 --pixel-format=yuv420p`);
+  run(`npx remotion render src/index.ts AsalMula out/rohim/chunks/chunk-${start}-${end}.mp4 --frames=${a}-${b} --gl=swangle --concurrency=2 --timeout=180000 --image-format=jpeg --jpeg-quality=90 --codec=h264 --crf=18 --pixel-format=yuv420p`);
 }

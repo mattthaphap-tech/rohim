@@ -121,7 +121,7 @@ const KAWANAN: BebekKawanan[] = Array.from({ length: 30 }, (_, i) => {
     fase: a,
     radius: 0.55 + (i % 4) * 0.22,
     kecepatan: 0.16 + (i % 3) * 0.05,
-    warna: i % 7 === 3 ? 'krem' : 'putih',
+    warna: i % 7 === 3 ? '#f3e5c8' : 'putih',
     skala: 0.92 + (i % 4) * 0.07,
   };
 });
@@ -425,7 +425,7 @@ export function Adegan({ frame, fps = 30, cahaya = true }: AdeganProps) {
           <Bebek posisi={[-3.45, 0.36, 7.05]} rotasiY={0.05} skala={1.1} frame={frame} fps={fps} mode="diam" />
 {Array.from({ length: 20 }, (_, i) => (
             <Bebek key={i} posisi={[-7.6 + (i % 5) * 0.62, 0.36, 5.9 + Math.floor(i / 5) * 0.55]}
-              rotasiY={0.4 + (i % 3) * 0.2} skala={0.9} frame={frame + i * 5} fps={fps} mode="diam" warna={i % 6 === 2 ? 'krem' : 'putih'} />
+              rotasiY={0.4 + (i % 3) * 0.2} skala={0.9} frame={frame + i * 5} fps={fps} mode="diam" warna={i % 6 === 2 ? '#f3e5c8' : 'putih'} />
           ))}
         </group>
       )}
