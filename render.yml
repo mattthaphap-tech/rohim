@@ -1,0 +1,59 @@
+name: Render AsalMula
+on:
+  workflow_dispatch:
+jobs:
+  chunk:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: 1, frames: "0-277" }
+          - { n: 2, frames: "278-555" }
+          - { n: 3, frames: "556-833" }
+          - { n: 4, frames: "834-1111" }
+          - { n: 5, frames: "1112-1389" }
+          - { n: 6, frames: "1390-1667" }
+          - { n: 7, frames: "1668-1945" }
+          - { n: 8, frames: "1946-2219" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Chrome via .deb
+        run: |
+          wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+          sudo apt-get update -qq
+          sudo apt-get install -y ./google-chrome-stable_current_amd64.deb
+      - run: npm install --no-audit --no-fund
+      - name: Decode voice
+        run: cat audio-parts/voice.mp3.b64.part-* | base64 -d > public/voice-gemini-v2.mp3
+      - name: Render chunk ${{ matrix.n }}
+        run: |
+          mkdir -p out/chunks
+          npx remotion render src/index.ts AsalMula out/chunks/chunk-${{ matrix.n }}.mp4 --frames=${{ matrix.frames }} --gl=swangle --concurrency=2 --image-format=jpeg --jpeg-quality=90 --codec=h264 --crf=18 --pixel-format=yuv420p
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.n }}
+          path: out/chunks/chunk-${{ matrix.n }}.mp4
+  concat:
+    needs: chunk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: chunks
+          merge-multiple: true
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - name: Concat
+        run: |
+          ls chunks
+          for i in 1 2 3 4 5 6 7 8; do echo "file 'chunks/chunk-$i.mp4'" >> concat.txt; done
+          ffmpeg -y -f concat -safe 0 -i concat.txt -c copy -pix_fmt yuv420p AsalMula-Final.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 AsalMula-Final.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AsalMula-Final
+          path: AsalMula-Final.mp4

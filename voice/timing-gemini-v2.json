@@ -1,0 +1,791 @@
+{
+ "duration": 74,
+ "sentences": [
+  {
+   "index": 0,
+   "text": "Pagi itu, Rian melepas tiga puluh bebek muda ke sawahnya.",
+   "start": 0.0,
+   "end": 6.34,
+   "words": [
+    {
+     "word": "Pagi",
+     "start": 0.0,
+     "end": 0.88
+    },
+    {
+     "word": "itu,",
+     "start": 0.88,
+     "end": 1.38
+    },
+    {
+     "word": "Rian",
+     "start": 1.94,
+     "end": 2.24
+    },
+    {
+     "word": "melepas",
+     "start": 2.24,
+     "end": 2.68
+    },
+    {
+     "word": "tiga",
+     "start": 2.68,
+     "end": 3.06
+    },
+    {
+     "word": "puluh",
+     "start": 3.06,
+     "end": 3.4
+    },
+    {
+     "word": "bebek",
+     "start": 3.4,
+     "end": 3.66
+    },
+    {
+     "word": "muda",
+     "start": 3.66,
+     "end": 4.04
+    },
+    {
+     "word": "ke",
+     "start": 4.04,
+     "end": 4.76
+    },
+    {
+     "word": "sawahnya.",
+     "start": 4.76,
+     "end": 6.34
+    }
+   ]
+  },
+  {
+   "index": 1,
+   "text": "Padinya berumur dua minggu.",
+   "start": 6.8,
+   "end": 9.3,
+   "words": [
+    {
+     "word": "Padinya",
+     "start": 6.8,
+     "end": 7.28
+    },
+    {
+     "word": "berumur",
+     "start": 7.4,
+     "end": 7.6
+    },
+    {
+     "word": "dua",
+     "start": 7.6,
+     "end": 8.04
+    },
+    {
+     "word": "minggu.",
+     "start": 8.36,
+     "end": 9.3
+    }
+   ]
+  },
+  {
+   "index": 2,
+   "text": "Tetangganya lari membawa sapu.",
+   "start": 9.3,
+   "end": 12.3,
+   "words": [
+    {
+     "word": "Tetangganya",
+     "start": 9.3,
+     "end": 9.78
+    },
+    {
+     "word": "lari",
+     "start": 9.78,
+     "end": 10.22
+    },
+    {
+     "word": "membawa",
+     "start": 10.22,
+     "end": 10.78
+    },
+    {
+     "word": "sapu.",
+     "start": 10.78,
+     "end": 12.3
+    }
+   ]
+  },
+  {
+   "index": 3,
+   "text": "\"Rian, kamu gila?",
+   "start": 12.52,
+   "end": 13.6,
+   "words": [
+    {
+     "word": "Rian,",
+     "start": 12.52,
+     "end": 12.8
+    },
+    {
+     "word": "kamu",
+     "start": 12.8,
+     "end": 13.12
+    },
+    {
+     "word": "gila?",
+     "start": 13.12,
+     "end": 13.6
+    }
+   ]
+  },
+  {
+   "index": 4,
+   "text": "Bebekmu bakal menginjak padimu!\" Rian tersenyum, membuka pagar lebih lebar.",
+   "start": 13.6,
+   "end": 17.94,
+   "words": [
+    {
+     "word": "Bebekmu",
+     "start": 13.6,
+     "end": 14.0
+    },
+    {
+     "word": "bakal",
+     "start": 14.0,
+     "end": 14.22
+    },
+    {
+     "word": "menginjak",
+     "start": 14.22,
+     "end": 14.86
+    },
+    {
+     "word": "padimu!",
+     "start": 14.86,
+     "end": 15.22
+    },
+    {
+     "word": "Rian",
+     "start": 15.22,
+     "end": 15.76
+    },
+    {
+     "word": "tersenyum,",
+     "start": 15.76,
+     "end": 16.18
+    },
+    {
+     "word": "membuka",
+     "start": 16.18,
+     "end": 16.44
+    },
+    {
+     "word": "pagar",
+     "start": 16.74,
+     "end": 17.1
+    },
+    {
+     "word": "lebih",
+     "start": 17.1,
+     "end": 17.54
+    },
+    {
+     "word": "lebar.",
+     "start": 17.54,
+     "end": 17.94
+    }
+   ]
+  },
+  {
+   "index": 5,
+   "text": "Padahal, sawahnya diserang keong mas.",
+   "start": 17.94,
+   "end": 20.98,
+   "words": [
+    {
+     "word": "Padahal,",
+     "start": 17.94,
+     "end": 18.42
+    },
+    {
+     "word": "sawahnya",
+     "start": 18.42,
+     "end": 19.68
+    },
+    {
+     "word": "diserang",
+     "start": 19.84,
+     "end": 20.3
+    },
+    {
+     "word": "keong",
+     "start": 20.3,
+     "end": 20.56
+    },
+    {
+     "word": "mas.",
+     "start": 20.56,
+     "end": 20.98
+    }
+   ]
+  },
+  {
+   "index": 6,
+   "text": "Tiap malam, keong memakan batang padi muda.",
+   "start": 20.98,
+   "end": 24.3,
+   "words": [
+    {
+     "word": "Tiap",
+     "start": 20.98,
+     "end": 21.6
+    },
+    {
+     "word": "malam,",
+     "start": 21.92,
+     "end": 22.18
+    },
+    {
+     "word": "keong",
+     "start": 22.18,
+     "end": 22.58
+    },
+    {
+     "word": "memakan",
+     "start": 22.58,
+     "end": 23.0
+    },
+    {
+     "word": "batang",
+     "start": 23.0,
+     "end": 23.5
+    },
+    {
+     "word": "padi",
+     "start": 23.5,
+     "end": 23.96
+    },
+    {
+     "word": "muda.",
+     "start": 23.96,
+     "end": 24.3
+    }
+   ]
+  },
+  {
+   "index": 7,
+   "text": "Seminggu, seperempat petak rusak.",
+   "start": 24.3,
+   "end": 27.54,
+   "words": [
+    {
+     "word": "Seminggu,",
+     "start": 24.3,
+     "end": 25.0
+    },
+    {
+     "word": "seperempat",
+     "start": 25.0,
+     "end": 26.24
+    },
+    {
+     "word": "petak",
+     "start": 26.24,
+     "end": 27.22
+    },
+    {
+     "word": "rusak.",
+     "start": 27.22,
+     "end": 27.54
+    }
+   ]
+  },
+  {
+   "index": 8,
+   "text": "Pestisida dicoba, keongnya tetap datang.",
+   "start": 27.54,
+   "end": 30.0,
+   "words": [
+    {
+     "word": "Pestisida",
+     "start": 27.54,
+     "end": 27.98
+    },
+    {
+     "word": "dicoba,",
+     "start": 28.3,
+     "end": 28.6
+    },
+    {
+     "word": "keongnya",
+     "start": 28.6,
+     "end": 28.98
+    },
+    {
+     "word": "tetap",
+     "start": 28.98,
+     "end": 29.5
+    },
+    {
+     "word": "datang.",
+     "start": 29.86,
+     "end": 30.0
+    }
+   ]
+  },
+  {
+   "index": 9,
+   "text": "Ternyata, bebek muda itu sengaja dilepas.",
+   "start": 30.0,
+   "end": 33.0,
+   "words": [
+    {
+     "word": "Ternyata,",
+     "start": 30.0,
+     "end": 30.36
+    },
+    {
+     "word": "bebek",
+     "start": 30.36,
+     "end": 30.7
+    },
+    {
+     "word": "muda",
+     "start": 30.7,
+     "end": 31.32
+    },
+    {
+     "word": "itu",
+     "start": 31.32,
+     "end": 32.06
+    },
+    {
+     "word": "sengaja",
+     "start": 32.06,
+     "end": 32.48
+    },
+    {
+     "word": "dilepas.",
+     "start": 32.48,
+     "end": 33.0
+    }
+   ]
+  },
+  {
+   "index": 10,
+   "text": "Bebek doyan keong mas kecil, belalang, serangga lumpur.",
+   "start": 33.0,
+   "end": 36.22,
+   "words": [
+    {
+     "word": "Bebek",
+     "start": 33.0,
+     "end": 33.3
+    },
+    {
+     "word": "doyan",
+     "start": 33.3,
+     "end": 33.7
+    },
+    {
+     "word": "keong",
+     "start": 33.7,
+     "end": 34.4
+    },
+    {
+     "word": "mas",
+     "start": 34.7,
+     "end": 34.92
+    },
+    {
+     "word": "kecil,",
+     "start": 34.92,
+     "end": 35.36
+    },
+    {
+     "word": "belalang,",
+     "start": 35.36,
+     "end": 35.52
+    },
+    {
+     "word": "serangga",
+     "start": 35.52,
+     "end": 35.78
+    },
+    {
+     "word": "lumpur.",
+     "start": 35.78,
+     "end": 36.22
+    }
+   ]
+  },
+  {
+   "index": 11,
+   "text": "Kakinya mengaduk lumpur, gulma sulit tumbuh.",
+   "start": 36.22,
+   "end": 40.12,
+   "words": [
+    {
+     "word": "Kakinya",
+     "start": 36.22,
+     "end": 36.96
+    },
+    {
+     "word": "mengaduk",
+     "start": 36.96,
+     "end": 37.36
+    },
+    {
+     "word": "lumpur,",
+     "start": 37.36,
+     "end": 37.98
+    },
+    {
+     "word": "gulma",
+     "start": 38.08,
+     "end": 38.86
+    },
+    {
+     "word": "sulit",
+     "start": 38.86,
+     "end": 39.58
+    },
+    {
+     "word": "tumbuh.",
+     "start": 39.58,
+     "end": 40.12
+    }
+   ]
+  },
+  {
+   "index": 12,
+   "text": "Kotorannya jadi pupuk alami.",
+   "start": 40.12,
+   "end": 42.6,
+   "words": [
+    {
+     "word": "Kotorannya",
+     "start": 40.12,
+     "end": 40.62
+    },
+    {
+     "word": "jadi",
+     "start": 40.62,
+     "end": 40.92
+    },
+    {
+     "word": "pupuk",
+     "start": 40.92,
+     "end": 41.58
+    },
+    {
+     "word": "alami.",
+     "start": 41.86,
+     "end": 42.6
+    }
+   ]
+  },
+  {
+   "index": 13,
+   "text": "Sorenya, bebek digiring pulang.",
+   "start": 42.88,
+   "end": 45.32,
+   "words": [
+    {
+     "word": "Sorenya,",
+     "start": 42.88,
+     "end": 43.06
+    },
+    {
+     "word": "bebek",
+     "start": 43.06,
+     "end": 43.58
+    },
+    {
+     "word": "digiring",
+     "start": 43.58,
+     "end": 44.14
+    },
+    {
+     "word": "pulang.",
+     "start": 44.14,
+     "end": 45.32
+    }
+   ]
+  },
+  {
+   "index": 14,
+   "text": "Beberapa minggu kemudian, padinya hijau dan rapat.",
+   "start": 45.82,
+   "end": 48.54,
+   "words": [
+    {
+     "word": "Beberapa",
+     "start": 45.82,
+     "end": 46.12
+    },
+    {
+     "word": "minggu",
+     "start": 46.12,
+     "end": 46.36
+    },
+    {
+     "word": "kemudian,",
+     "start": 46.36,
+     "end": 46.72
+    },
+    {
+     "word": "padinya",
+     "start": 46.72,
+     "end": 47.22
+    },
+    {
+     "word": "hijau",
+     "start": 47.54,
+     "end": 47.72
+    },
+    {
+     "word": "dan",
+     "start": 47.72,
+     "end": 48.08
+    },
+    {
+     "word": "rapat.",
+     "start": 48.08,
+     "end": 48.54
+    }
+   ]
+  },
+  {
+   "index": 15,
+   "text": "Keong masnya jauh berkurang, Rian hemat pestisida.",
+   "start": 48.54,
+   "end": 52.48,
+   "words": [
+    {
+     "word": "Keong",
+     "start": 48.54,
+     "end": 49.32
+    },
+    {
+     "word": "masnya",
+     "start": 49.32,
+     "end": 50.1
+    },
+    {
+     "word": "jauh",
+     "start": 50.1,
+     "end": 50.6
+    },
+    {
+     "word": "berkurang,",
+     "start": 50.6,
+     "end": 51.32
+    },
+    {
+     "word": "Rian",
+     "start": 51.32,
+     "end": 51.78
+    },
+    {
+     "word": "hemat",
+     "start": 51.78,
+     "end": 52.14
+    },
+    {
+     "word": "pestisida.",
+     "start": 52.14,
+     "end": 52.48
+    }
+   ]
+  },
+  {
+   "index": 16,
+   "text": "Tetangganya menatap lama.",
+   "start": 52.48,
+   "end": 54.0,
+   "words": [
+    {
+     "word": "Tetangganya",
+     "start": 52.48,
+     "end": 53.16
+    },
+    {
+     "word": "menatap",
+     "start": 53.16,
+     "end": 53.52
+    },
+    {
+     "word": "lama.",
+     "start": 53.52,
+     "end": 54.0
+    }
+   ]
+  },
+  {
+   "index": 17,
+   "text": "Saat panen, karung gabahnya penuh.",
+   "start": 54.0,
+   "end": 57.62,
+   "words": [
+    {
+     "word": "Saat",
+     "start": 54.0,
+     "end": 54.88
+    },
+    {
+     "word": "panen,",
+     "start": 55.1,
+     "end": 55.82
+    },
+    {
+     "word": "karung",
+     "start": 55.82,
+     "end": 56.5
+    },
+    {
+     "word": "gabahnya",
+     "start": 56.5,
+     "end": 56.94
+    },
+    {
+     "word": "penuh.",
+     "start": 56.94,
+     "end": 57.62
+    }
+   ]
+  },
+  {
+   "index": 18,
+   "text": "Musim berikutnya, tetangga itu datang lagi.",
+   "start": 57.62,
+   "end": 60.94,
+   "words": [
+    {
+     "word": "Musim",
+     "start": 57.62,
+     "end": 58.0
+    },
+    {
+     "word": "berikutnya,",
+     "start": 58.0,
+     "end": 58.56
+    },
+    {
+     "word": "tetangga",
+     "start": 58.7,
+     "end": 58.92
+    },
+    {
+     "word": "itu",
+     "start": 58.92,
+     "end": 59.46
+    },
+    {
+     "word": "datang",
+     "start": 59.46,
+     "end": 60.2
+    },
+    {
+     "word": "lagi.",
+     "start": 60.2,
+     "end": 60.94
+    }
+   ]
+  },
+  {
+   "index": 19,
+   "text": "Bukan membawa sapu.",
+   "start": 60.94,
+   "end": 63.12,
+   "words": [
+    {
+     "word": "Bukan",
+     "start": 60.94,
+     "end": 61.84
+    },
+    {
+     "word": "membawa",
+     "start": 62.02,
+     "end": 62.74
+    },
+    {
+     "word": "sapu.",
+     "start": 62.74,
+     "end": 63.12
+    }
+   ]
+  },
+  {
+   "index": 20,
+   "text": "Ia membawa dua puluh bebek muda.",
+   "start": 63.12,
+   "end": 67.4,
+   "words": [
+    {
+     "word": "Ia",
+     "start": 63.12,
+     "end": 63.54
+    },
+    {
+     "word": "membawa",
+     "start": 63.54,
+     "end": 64.16
+    },
+    {
+     "word": "dua",
+     "start": 64.82,
+     "end": 65.28
+    },
+    {
+     "word": "puluh",
+     "start": 65.28,
+     "end": 65.84
+    },
+    {
+     "word": "bebek",
+     "start": 65.84,
+     "end": 66.58
+    },
+    {
+     "word": "muda.",
+     "start": 66.58,
+     "end": 67.4
+    }
+   ]
+  },
+  {
+   "index": 21,
+   "text": "\"Rian, boleh bebekku ikut masuk?\"",
+   "start": 67.64,
+   "end": 69.76,
+   "words": [
+    {
+     "word": "Rian,",
+     "start": 67.64,
+     "end": 68.08
+    },
+    {
+     "word": "boleh",
+     "start": 68.08,
+     "end": 68.48
+    },
+    {
+     "word": "bebekku",
+     "start": 68.48,
+     "end": 68.92
+    },
+    {
+     "word": "ikut",
+     "start": 68.92,
+     "end": 69.3
+    },
+    {
+     "word": "masuk?",
+     "start": 69.3,
+     "end": 69.76
+    }
+   ]
+  }
+ ]
+}

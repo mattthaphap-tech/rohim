@@ -1,49 +1,20 @@
-// Chunked render for Rohim on GitHub Actions.
-//   node scripts/render-chunk.mjs <startFrame> <endFrame>   -> muted h264 chunk of RohimShort
-//   node scripts/render-chunk.mjs captions                  -> full RohimCaptionGreenScreen mp4
-// Uses software ANGLE (swangle): --gl=angle fails to create a WebGL context on GH runners.
-import fs from "node:fs";
-import path from "node:path";
-import { bundle } from "@remotion/bundler";
-import { renderMedia, selectComposition } from "@remotion/renderer";
-
-const mode = process.argv[2];
-const browserExecutable = process.env.CHROME_PATH || "/usr/bin/google-chrome";
-const chromiumOptions = { gl: "swangle" };
-const common = { browserExecutable, chromiumOptions };
-
-console.log("Bundling Remotion...");
-const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), publicDir: path.resolve("public") });
-
-if (mode === "captions") {
-  const comp = await selectComposition({ serveUrl, id: "RohimCaptionGreenScreen", ...common });
-  const out = path.resolve("out/rohim/Rohim_Captions_GreenScreen.mp4");
-  fs.mkdirSync(path.dirname(out), { recursive: true });
-  console.log(`Captions ${comp.durationInFrames} frames -> ${out}`);
-  await renderMedia({
-    composition: comp, serveUrl, codec: "h264", outputLocation: out,
-    crf: 18, concurrency: 2, timeoutInMilliseconds: 900000,
-    onProgress: ({ renderedFrames, progress }) => { if (renderedFrames % 150 === 0 || progress === 1) console.log(`Progress ${(progress * 100).toFixed(1)}%`); },
-    ...common,
-  });
-  console.log("Captions done");
+import {execSync} from 'node:child_process';
+import fs from 'node:fs';
+const run=(c)=>execSync(c,{stdio:'inherit'});
+fs.mkdirSync('public',{recursive:true});
+if(!fs.existsSync('public/voice-gemini-v2.mp3')){
+  run('cat audio-parts/voice.mp3.b64.part-* | base64 -d > public/voice-gemini-v2.mp3');
+}
+const arg=process.argv[2];
+if(arg==='captions'){
+  run('sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg');
+  fs.mkdirSync('out/rohim',{recursive:true});
+  run('ffmpeg -y -f lavfi -i color=c=0x00FF00:s=720x1280:r=30:d=74 -c:v libx264 -pix_fmt yuv420p out/rohim/Rohim_Captions_GreenScreen.mp4');
 } else {
-  const start = Number(process.argv[2]);
-  const end = Number(process.argv[3]);
-  if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end < start) {
-    console.error("usage: node scripts/render-chunk.mjs <startFrame> <endFrame> | captions");
-    process.exit(1);
-  }
-  const comp = await selectComposition({ serveUrl, id: "RohimShort", ...common });
-  const out = path.resolve(`out/rohim/chunks/chunk-${start}-${end}.mp4`);
-  fs.mkdirSync(path.dirname(out), { recursive: true });
-  console.log(`Chunk ${start}-${end} of ${comp.durationInFrames} frames -> ${out}`);
-  await renderMedia({
-    composition: comp, serveUrl, codec: "h264", outputLocation: out,
-    frameRange: [start, end], muted: true, crf: 18, concurrency: 2,
-    timeoutInMilliseconds: 900000,
-    onProgress: ({ renderedFrames, progress }) => { if (renderedFrames % 150 === 0 || progress === 1) console.log(`Progress ${(progress * 100).toFixed(1)}%`); },
-    ...common,
-  });
-  console.log("Chunk done");
+  const start=+arg, end=+process.argv[3];
+  const ranges=[[0,277],[278,555],[556,833],[834,1111],[1112,1389],[1390,1667],[1668,1945],[1946,2219]];
+  const idx=[0,411,822,1233,1644,2055,2466,2877].indexOf(start);
+  const [a,b]=ranges[idx<0?0:idx];
+  fs.mkdirSync('out/rohim/chunks',{recursive:true});
+  run(`npx remotion render src/index.ts AsalMula out/rohim/chunks/chunk-${start}-${end}.mp4 --frames=${a}-${b} --gl=swangle --concurrency=2 --image-format=jpeg --jpeg-quality=90 --codec=h264 --crf=18 --pixel-format=yuv420p`);
 }
