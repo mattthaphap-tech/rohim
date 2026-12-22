@@ -13,8 +13,8 @@ import React from 'react';
 import { useThree } from '@react-three/fiber';
 import type { ThreeElements } from '@react-three/fiber';
 import { Environment } from './environment';
-import { Karakter } from './karakter';
-import type { Ekspresi, Pose } from './karakter';
+import { GameMobile } from './model-karakter';
+import type { Ekspresi, KarakterProps, Pose } from './karakter';
 import { Bebek, KeongMas, KarungGabah, KandangBebek, AlatSemprotPestisida, BatuJalan } from './properti';
 import type { ModeBebek } from './properti';
 
@@ -205,9 +205,14 @@ function aktor(shot: number, u: number): { rian: Aktor; tetangga: Aktor } {
   return { rian, tetangga };
 }
 
-export interface AdeganProps { frame: number; fps?: number; cahaya?: boolean; }
+export interface AdeganProps {
+  frame: number; fps?: number; cahaya?: boolean;
+  /** Model karakter alternatif; default GameMobile (pilihan Matt). */
+  komponenKarakter?: React.ComponentType<KarakterProps>;
+}
 
-export function Adegan({ frame, fps = 30, cahaya = true }: AdeganProps) {
+export function Adegan({ frame, fps = 30, cahaya = true, komponenKarakter }: AdeganProps) {
+  const KomponenKarakter = komponenKarakter ?? GameMobile;
   const camera = useThree((s) => s.camera);
   const detik = Math.min(frame / fps, DURASI_ADEGAN - 0.001);
   const shot = SHOT_ADEGAN.find((s) => detik >= s.mulai && detik < s.selesai) ?? SHOT_ADEGAN[SHOT_ADEGAN.length - 1];
@@ -360,11 +365,11 @@ export function Adegan({ frame, fps = 30, cahaya = true }: AdeganProps) {
 
       {/* Rian hijau motif; tetangga BIRU garis (bukan oranye sewarna kulit) */}
       {rian.tampak && (
-        <Karakter posisi={rian.posisi} rotasiY={rian.rotasiY} warnaBaju="#2e7d32" polaBaju="motif"
+        <KomponenKarakter posisi={rian.posisi} rotasiY={rian.rotasiY} warnaBaju="#2e7d32" polaBaju="motif"
           topi="rambut" ekspresi={rian.ekspresi} pose={rian.pose} frame={frame} bicara={rian.bicara} />
       )}
       {tetangga.tampak && (
-        <Karakter posisi={tetangga.posisi} rotasiY={tetangga.rotasiY} warnaBaju="#1565c0" polaBaju="garis"
+        <KomponenKarakter posisi={tetangga.posisi} rotasiY={tetangga.rotasiY} warnaBaju="#1565c0" polaBaju="garis"
           topi="caping" ekspresi={tetangga.ekspresi} pose={tetangga.pose} frame={frame}
           bawaSapu={tetangga.bawaSapu} bicara={tetangga.bicara} />
       )}
