@@ -8,14 +8,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { n: 1, frames: "0-277" }
-          - { n: 2, frames: "278-555" }
-          - { n: 3, frames: "556-833" }
-          - { n: 4, frames: "834-1111" }
-          - { n: 5, frames: "1112-1389" }
-          - { n: 6, frames: "1390-1667" }
-          - { n: 7, frames: "1668-1945" }
-          - { n: 8, frames: "1946-2219" }
+          - { n: 1, frames: "0-187" }
+          - { n: 2, frames: "188-375" }
+          - { n: 3, frames: "376-563" }
+          - { n: 4, frames: "564-751" }
+          - { n: 5, frames: "752-939" }
+          - { n: 6, frames: "940-1127" }
+          - { n: 7, frames: "1128-1315" }
+          - { n: 8, frames: "1316-1505" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,7 +28,7 @@ jobs:
           sudo apt-get install -y ./google-chrome-stable_current_amd64.deb
       - run: npm install --no-audit --no-fund
       - name: Decode voice
-        run: cat audio-parts/voice.mp3.b64.part-* | base64 -d > public/voice-gemini-v2.mp3
+        run: cat audio-parts/voice-matt.mp3.b64.part-* | base64 -d > public/voice-matt.mp3
       - name: Render chunk ${{ matrix.n }}
         run: |
           mkdir -p out/chunks
