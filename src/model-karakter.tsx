@@ -122,61 +122,225 @@ function paramWajah(p: KarakterProps): WajahParam {
 }
 
 /* ------------------------------------------------------------------ */
-/* Pose bersama (sudut radian)                                         */
+/* Pose bersama (sudut radian) — sistem gerak logis                   */
+/* Prinsip: tidak ada lengan diam kaku di pose apa pun. Setiap pose   */
+/* punya gerak lengan+badan yang masuk akal untuk aksinya, gait       */
+/* berfase tapak-ayun dengan amplitudo cocok kecepatan tempuh, torso  */
+/* memutar melawan pinggul, kepala distabilkan.                       */
+/* Konvensi sudut x: negatif = anggota bergerak ke DEPAN (+Z).        */
 /* ------------------------------------------------------------------ */
 
-interface Sudut { x: number; z: number; tekuk: number }
+interface Sudut { x: number; z: number; tekuk: number; pergelangan?: number }
 interface PoseHasil {
-  badanY: number; badanRotX: number; kepalaRotX: number; kepalaRotZ: number;
+  badanY: number; badanRotX: number; badanRotY: number; badanRotZ: number;
+  geserX: number;
+  kepalaRotX: number; kepalaRotY: number; kepalaRotZ: number;
   lenganKiri: Sudut; lenganKanan: Sudut; kakiKiri: Sudut; kakiKanan: Sudut;
   genggamKiri: number; genggamKanan: number;
 }
 
-function hitungPose(pose: Pose, ekspresi: Ekspresi, frame: number): PoseHasil {
-  const t = frame / FPS;
-  const napas = Math.sin(t * 1.9);
-  const h: PoseHasil = {
-    badanY: napas * 0.006, badanRotX: 0.015,
-    kepalaRotX: Math.sin(t * 1.3) * 0.02, kepalaRotZ: Math.sin(t * 0.8) * 0.02,
-    lenganKiri: { x: napas * 0.05, z: 0.22, tekuk: -0.3 },
-    lenganKanan: { x: -napas * 0.05, z: -0.22, tekuk: -0.3 },
-    kakiKiri: { x: 0.02, z: 0.05, tekuk: 0.04 },
-    kakiKanan: { x: -0.02, z: -0.05, tekuk: 0.04 },
-    genggamKiri: 0.2, genggamKanan: 0.2,
+const jepit = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+/** Gelombang halus 0..1 (smoothstep dari sinus) untuk hentakan gestur. */
+const denyutHalus = (x: number) => { const s = 0.5 + 0.5 * Math.sin(x); return s * s * (3 - 2 * s); };
+
+/**
+ * Satu kaki gait berfase. p = fase siklus (0..2π per langkah penuh dua kaki).
+ * Kaki ini menapak saat sin(p) turun dari +1 ke -1 (bergerak ke belakang
+ * relatif badan = mendorong tanah), mengayun saat sin(p) naik.
+ * Lutut menekuk maksimum di tengah ayun (p≈0, kaki melewati badan),
+ * lurus saat heel-strike (p≈π/2), pergelangan toe-off saat lepas (p≈-π/2).
+ */
+function kakiGait(p: number, amplitudo: number, tekukMaks: number): Sudut {
+  const ayun = Math.max(0, Math.cos(p - 0.25));
+  return {
+    x: -amplitudo * Math.sin(p),
+    z: 0,
+    tekuk: 0.07 + tekukMaks * ayun * ayun,
+    // heel-strike: ujung kaki naik; toe-off: ujung kaki mendorong ke bawah
+    pergelangan: 0.35 * Math.max(0, Math.sin(p)) - 0.55 * Math.max(0, -Math.sin(p - 0.4)) * Math.max(0, Math.cos(p)),
   };
+}
+
+function hitungPose(pose: Pose, ekspresi: Ekspresi, frame: number, bicara = false): PoseHasil {
+  const t = frame / FPS;
+  // Irama dasar tubuh: napas + pergeseran berat, tidak pernah nol total.
+  const napas = Math.sin(t * 1.9);
+  const berat = Math.sin(t * 0.9);
+  const h: PoseHasil = {
+    badanY: napas * 0.008, badanRotX: 0.02, badanRotY: berat * 0.05,
+    badanRotZ: berat * 0.025, geserX: berat * 0.018,
+    kepalaRotX: Math.sin(t * 1.3) * 0.03, kepalaRotY: Math.sin(t * 0.55) * 0.14,
+    kepalaRotZ: Math.sin(t * 0.8) * 0.03,
+    // Idle hidup: lengan berayun kecil berlawanan, siku hidup, genggam berubah
+    lenganKiri: { x: -0.08 + Math.sin(t * 1.45) * 0.16, z: 0.24 + Math.sin(t * 0.9) * 0.05, tekuk: -0.38 - denyutHalus(t * 1.45 - 1.2) * 0.3 },
+    lenganKanan: { x: -0.08 + Math.sin(t * 1.45 + Math.PI) * 0.16, z: -0.24 - Math.sin(t * 0.9 + 1) * 0.05, tekuk: -0.38 - denyutHalus(t * 1.45 + Math.PI - 1.2) * 0.3 },
+    kakiKiri: { x: 0.03 + berat * 0.02, z: 0.06, tekuk: 0.06 },
+    kakiKanan: { x: -0.03 - berat * 0.02, z: -0.06, tekuk: 0.06 },
+    genggamKiri: 0.25 + denyutHalus(t * 1.1) * 0.25,
+    genggamKanan: 0.25 + denyutHalus(t * 1.1 + 2.4) * 0.25,
+  };
+
   if (pose === 'jalan' || pose === 'lari') {
     const lari = pose === 'lari';
-    const p = t * Math.PI * 2 * (lari ? 2.6 : 1.65);
-    h.badanY = Math.abs(Math.sin(p)) * (lari ? 0.05 : 0.024);
-    h.badanRotX = lari ? 0.2 : 0.07;
-    h.kepalaRotX = lari ? -0.1 : -0.03;
-    h.kakiKiri = { x: Math.sin(p) * (lari ? 0.95 : 0.58), z: 0.04, tekuk: Math.max(0, Math.sin(p - 0.7)) * (lari ? 1.25 : 0.7) + 0.06 };
-    h.kakiKanan = { x: Math.sin(p + Math.PI) * (lari ? 0.95 : 0.58), z: -0.04, tekuk: Math.max(0, Math.sin(p + Math.PI - 0.7)) * (lari ? 1.25 : 0.7) + 0.06 };
-    h.lenganKiri = { x: Math.sin(p + Math.PI) * (lari ? 0.8 : 0.45), z: 0.18, tekuk: lari ? -1.15 : -0.55 };
-    h.lenganKanan = { x: Math.sin(p) * (lari ? 0.8 : 0.45), z: -0.18, tekuk: lari ? -1.15 : -0.55 };
-    h.genggamKiri = h.genggamKanan = 0.6;
+    // Frekuensi & amplitudo dicocokkan kecepatan tempuh adegan:
+    // lari 4,5 m/1,98 dtk = 2,27 m/dtk → f 2,0 Hz, langkah 0,57 m.
+    // jalan 1,27 m/1,86 dtk = 0,68 m/dtk → f 1,05 Hz, langkah 0,32 m.
+    const f = lari ? 2.0 : 1.05;
+    const p = t * Math.PI * 2 * f;
+    const ampKaki = lari ? 0.56 : 0.3;
+    const ampLengan = lari ? 0.72 : 0.42;
+    // Bob dua kali per siklus, terendah saat dua kaki menapak
+    h.badanY = (lari ? -0.015 : -0.008) + (0.5 - 0.5 * Math.cos(2 * p)) * (lari ? 0.045 : 0.02);
+    h.badanRotX = lari ? 0.17 + Math.sin(2 * p) * 0.02 : 0.06;
+    h.badanRotY = Math.sin(p) * (lari ? 0.16 : 0.1); // torso melawan pinggul
+    h.badanRotZ = Math.sin(p) * (lari ? 0.05 : 0.035);
+    h.geserX = Math.sin(p) * 0.02;
+    // Kepala stabil: melawan bob & putaran torso, menatap arah gerak
+    h.kepalaRotX = (lari ? -0.12 : -0.04) - Math.sin(2 * p) * 0.025;
+    h.kepalaRotY = -Math.sin(p) * 0.07;
+    h.kepalaRotZ = -Math.sin(p) * 0.03;
+    h.kakiKiri = { ...kakiGait(p, ampKaki, lari ? 1.5 : 0.85), z: 0.045 };
+    h.kakiKanan = { ...kakiGait(p + Math.PI, ampKaki, lari ? 1.5 : 0.85), z: -0.045 };
+    // Lengan berlawanan kaki sesisi; siku menekuk lebih saat lengan ke depan
+    h.lenganKiri = {
+      x: ampLengan * Math.sin(p), z: 0.2,
+      tekuk: (lari ? -1.05 : -0.5) - Math.max(0, -Math.sin(p)) * (lari ? 0.45 : 0.3),
+    };
+    h.lenganKanan = {
+      x: ampLengan * Math.sin(p + Math.PI), z: -0.2,
+      tekuk: (lari ? -1.05 : -0.5) - Math.max(0, Math.sin(p)) * (lari ? 0.45 : 0.3),
+    };
+    h.genggamKiri = h.genggamKanan = lari ? 0.75 : 0.45;
   } else if (pose === 'menunjuk') {
-    const denyut = Math.sin(t * 3.2);
-    h.badanY = Math.abs(denyut) * 0.012;
-    h.badanRotX = 0.06;
-    h.lenganKanan = { x: -1.5 + denyut * 0.05, z: -0.1, tekuk: -0.08 };
-    h.lenganKiri = { x: 0.3, z: 0.6, tekuk: -1.15 };
-    h.kakiKanan = { x: -0.2, z: -0.09, tekuk: 0.08 };
-    h.kakiKiri = { x: 0.14, z: 0.09, tekuk: 0.12 };
-    h.genggamKanan = 0.8; h.genggamKiri = 0.7;
+    // Menunjuk hidup: lengan TIDAK lurus kaku — siku menekuk, hentakan
+    // menunjuk berulang, torso memutar ke arah tunjuk, kepala mengikuti,
+    // lengan lain menyeimbangkan, berat badan bergeser.
+    const hentak = denyutHalus(t * 3.4);
+    const hentak2 = denyutHalus(t * 3.4 - 1.6);
+    h.badanY = -0.01 + hentak * 0.02;
+    h.badanRotX = 0.07 + hentak * 0.05;
+    h.badanRotY = -0.22 - hentak * 0.1;
+    h.badanRotZ = 0.04;
+    h.geserX = 0.02 + hentak * 0.015;
+    h.kepalaRotY = -0.3 - hentak * 0.12;
+    h.kepalaRotX = 0.04 + hentak2 * 0.05;
+    h.lenganKanan = {
+      x: -1.18 - hentak * 0.34, z: -0.16 - hentak * 0.06,
+      tekuk: -0.42 + hentak * 0.3, // siku membuka saat menghentak, tidak pernah lurus penuh
+    };
+    h.lenganKiri = {
+      x: 0.28 - hentak2 * 0.35, z: 0.52 + hentak * 0.12,
+      tekuk: -0.95 - hentak2 * 0.4,
+    };
+    h.kakiKanan = { x: 0.16, z: -0.1, tekuk: 0.1 };
+    h.kakiKiri = { x: -0.14, z: 0.1, tekuk: 0.16 + hentak * 0.08 };
+    h.genggamKanan = 0.85; h.genggamKiri = 0.4 + hentak2 * 0.4;
+  } else if (pose === 'membuka') {
+    // Membuka pagar: kedua tangan memegang pagar, menarik berulang dengan
+    // badan ikut mundur-maju, kaki melangkah kecil menahan tarikan.
+    const tarik = denyutHalus(t * 1.7);
+    h.badanY = -0.02 + tarik * 0.015;
+    h.badanRotX = 0.16 - tarik * 0.14; // condong ke pagar lalu tertarik mundur
+    h.badanRotY = Math.sin(t * 1.7) * 0.08;
+    h.geserX = Math.sin(t * 0.85) * 0.02;
+    h.kepalaRotX = 0.1 - tarik * 0.08;
+    h.kepalaRotY = Math.sin(t * 0.85) * 0.18;
+    h.lenganKanan = { x: -1.05 + tarik * 0.38, z: -0.3, tekuk: -0.25 - tarik * 0.75 };
+    h.lenganKiri = { x: -1.0 + denyutHalus(t * 1.7 - 0.5) * 0.36, z: 0.34, tekuk: -0.3 - denyutHalus(t * 1.7 - 0.5) * 0.7 };
+    h.kakiKiri = { x: -0.22 - tarik * 0.08, z: 0.1, tekuk: 0.2 };
+    h.kakiKanan = { x: 0.24 + tarik * 0.06, z: -0.1, tekuk: 0.12 };
+    h.genggamKiri = h.genggamKanan = 0.95;
+  } else if (pose === 'menyemprot') {
+    // Menyemprot: lengan kanan memegang tongkat menyapu kiri-kanan
+    // perlahan, lengan kiri memompa tuas naik-turun, badan mengikuti sapuan.
+    const sapu = Math.sin(t * 1.5);
+    const pompa = denyutHalus(t * 3.6);
+    h.badanY = -0.015 + pompa * 0.012;
+    h.badanRotX = 0.14 + pompa * 0.04;
+    h.badanRotY = sapu * 0.24;
+    h.badanRotZ = sapu * 0.04;
+    h.geserX = sapu * 0.025;
+    h.kepalaRotY = sapu * 0.34; // mata mengikuti nosel
+    h.kepalaRotX = 0.14;
+    h.lenganKanan = { x: -0.95 + Math.sin(t * 3.0) * 0.07, z: -0.18 + sapu * 0.5, tekuk: -0.35 - denyutHalus(t * 1.5 + 1) * 0.25 };
+    h.lenganKiri = { x: -0.55 - pompa * 0.4, z: 0.42, tekuk: -0.7 + pompa * 0.45 };
+    h.kakiKiri = { x: -0.16, z: 0.1, tekuk: 0.14 };
+    h.kakiKanan = { x: 0.18, z: -0.1, tekuk: 0.1 };
+    h.genggamKiri = h.genggamKanan = 0.95;
+  } else if (pose === 'menggiring') {
+    // Menggiring/melepas bebek: kedua lengan menghalau bergantian ke
+    // bawah-depan (bukan lurus menunjuk), badan membungkuk sedikit,
+    // langkah kecil di tempat mengikuti irama halauan.
+    const halau = Math.sin(t * 3.1);
+    const langkah = t * Math.PI * 2 * 0.95;
+    h.badanY = -0.02 + (0.5 - 0.5 * Math.cos(2 * langkah)) * 0.025;
+    h.badanRotX = 0.18 + Math.abs(halau) * 0.05;
+    h.badanRotY = halau * 0.14;
+    h.badanRotZ = halau * 0.045;
+    h.geserX = halau * 0.03;
+    h.kepalaRotX = 0.16; // menatap bebek di bawah
+    h.kepalaRotY = halau * 0.22;
+    h.lenganKanan = { x: -0.75 - denyutHalus(t * 3.1) * 0.5, z: -0.34 - denyutHalus(t * 3.1) * 0.18, tekuk: -0.5 + denyutHalus(t * 3.1) * 0.3 };
+    h.lenganKiri = { x: -0.75 - denyutHalus(t * 3.1 + Math.PI) * 0.5, z: 0.34 + denyutHalus(t * 3.1 + Math.PI) * 0.18, tekuk: -0.5 + denyutHalus(t * 3.1 + Math.PI) * 0.3 };
+    h.kakiKiri = { ...kakiGait(langkah, 0.24, 0.6), z: 0.07 };
+    h.kakiKanan = { ...kakiGait(langkah + Math.PI, 0.24, 0.6), z: -0.07 };
+    h.genggamKiri = 0.3 + denyutHalus(t * 3.1 + Math.PI) * 0.5;
+    h.genggamKanan = 0.3 + denyutHalus(t * 3.1) * 0.5;
   } else if (pose === 'membawa') {
-    h.badanRotX = 0.09;
-    h.lenganKiri = { x: -0.72, z: 0.3, tekuk: -0.85 };
-    h.lenganKanan = { x: -0.72, z: -0.3, tekuk: -0.85 };
+    // Membawa beban di depan: lengan menahan beban yang bergoyang,
+    // siku menyesuaikan, badan condong menahan, langkah kecil bergeser.
+    const goyang = Math.sin(t * 2.2);
+    h.badanY = -0.02 + Math.abs(Math.sin(t * 2.2)) * 0.018;
+    h.badanRotX = 0.13 + goyang * 0.025;
+    h.badanRotY = goyang * 0.07;
+    h.badanRotZ = goyang * 0.04;
+    h.geserX = goyang * 0.022;
+    h.kepalaRotX = 0.08;
+    h.kepalaRotY = Math.sin(t * 0.7) * 0.16;
+    h.lenganKiri = { x: -0.78 + goyang * 0.09, z: 0.34, tekuk: -0.95 - denyutHalus(t * 2.2) * 0.18 };
+    h.lenganKanan = { x: -0.78 - goyang * 0.09, z: -0.34, tekuk: -0.95 - denyutHalus(t * 2.2 + Math.PI) * 0.18 };
+    h.kakiKiri = { x: -0.1 + goyang * 0.07, z: 0.09, tekuk: 0.14 };
+    h.kakiKanan = { x: 0.1 - goyang * 0.07, z: -0.09, tekuk: 0.14 };
     h.genggamKiri = h.genggamKanan = 0.9;
   } else if (pose === 'jongkok') {
-    h.badanY = -0.4 + Math.sin(t * 1.6) * 0.008;
-    h.badanRotX = 0.3; h.kepalaRotX = -0.18;
-    h.lenganKiri = { x: -0.85, z: 0.34, tekuk: -0.3 };
-    h.lenganKanan = { x: -0.95, z: -0.3, tekuk: -0.22 };
-    h.kakiKiri = { x: -1.78, z: 0.17, tekuk: 1.98 };
-    h.kakiKanan = { x: -1.78, z: -0.17, tekuk: 1.98 };
-    h.genggamKiri = h.genggamKanan = 0.35;
+    // Jongkok bekerja: lengan kanan meraih-menyentuh berulang (daun padi /
+    // memanen), lengan kiri bertumpu lutut, torso mengayun mengikuti raihan.
+    const raih = denyutHalus(t * 1.9);
+    const raih2 = denyutHalus(t * 1.9 - 2.2);
+    h.badanY = -0.4 + raih * 0.035;
+    h.badanRotX = 0.34 + raih * 0.12;
+    h.badanRotY = -0.14 + raih * 0.1;
+    h.badanRotZ = 0.05 - raih * 0.04;
+    h.geserX = 0.02;
+    h.kepalaRotX = -0.12 + raih * 0.14; // mata mengikuti tangan
+    h.kepalaRotY = -0.18 + raih * 0.1;
+    h.lenganKanan = { x: -0.85 - raih * 0.55, z: -0.26 - raih * 0.1, tekuk: -0.55 + raih * 0.42 };
+    h.lenganKiri = { x: -0.72 - raih2 * 0.25, z: 0.4, tekuk: -0.5 - raih2 * 0.3 };
+    h.kakiKiri = { x: -1.78, z: 0.2, tekuk: 1.98 };
+    h.kakiKanan = { x: -1.78, z: -0.2, tekuk: 1.98 };
+    h.genggamKanan = 0.3 + raih * 0.6;
+    h.genggamKiri = 0.55;
+  }
+
+  if (bicara && pose !== 'jalan' && pose !== 'lari') {
+    // Gestur bicara: lengan bebas bergerak mengikuti irama kata, kepala
+    // mengangguk, torso condong berdenyut. Lengan yang sedang beraksi
+    // (menunjuk/menyemprot/dll) hanya ditambah denyut kecil.
+    const kata = denyutHalus(t * 5.2);
+    const kata2 = denyutHalus(t * 5.2 - 2.0);
+    h.kepalaRotX += (kata - 0.5) * 0.09;
+    h.kepalaRotY += Math.sin(t * 1.8) * 0.1;
+    h.badanRotX += kata * 0.035;
+    h.badanY += kata * 0.008;
+    if (pose === 'berdiri') {
+      h.lenganKanan = { x: -0.55 - kata * 0.55, z: -0.34 - kata2 * 0.14, tekuk: -0.75 - kata2 * 0.5 };
+      h.lenganKiri = { x: -0.4 - kata2 * 0.5, z: 0.36 + kata * 0.12, tekuk: -0.85 - kata * 0.45 };
+      h.genggamKanan = 0.35 + kata * 0.5;
+      h.genggamKiri = 0.35 + kata2 * 0.5;
+    } else {
+      h.lenganKiri.x -= kata2 * 0.16;
+      h.lenganKiri.tekuk -= kata * 0.2;
+    }
   }
   if (ekspresi === 'bingung') h.kepalaRotZ += 0.14;
   if (ekspresi === 'bangga') h.kepalaRotX -= 0.09;
@@ -185,24 +349,46 @@ function hitungPose(pose: Pose, ekspresi: Ekspresi, frame: number): PoseHasil {
   return h;
 }
 
-/** Sapu tegak di samping / dipanggul saat lari (sama logikanya dgn karakter.tsx). */
+/**
+ * Sapu mengikuti tangan — TIDAK membekukan lengan. Lengan kanan tetap
+ * bergerak sesuai pose (ayun gait, gestur, idle), hanya dibatasi supaya
+ * genggaman sapu masuk akal; rotasi sapu berayun mengikuti gerak lengan.
+ */
 function aturSapu(p: PoseHasil, pose: Pose, frame: number): Vec3 {
-  if (pose === 'jalan' || pose === 'lari') {
-    p.lenganKanan = { x: -0.55, z: -0.42, tekuk: -1.5 };
-    p.genggamKanan = 1;
-    return [2.35, 0, -0.25];
+  const t = frame / FPS;
+  p.genggamKanan = 1;
+  if (pose === 'lari' || pose === 'jalan') {
+    // Sapu dipanggul miring; lengan kanan berayun terbatas mengikuti gait,
+    // lengan kiri tetap berayun penuh berlawanan kaki.
+    const f = pose === 'lari' ? 2.0 : 1.05;
+    const ayun = Math.sin(t * Math.PI * 2 * f + Math.PI);
+    p.lenganKanan = {
+      x: -0.5 + ayun * (pose === 'lari' ? 0.3 : 0.2), z: -0.44,
+      tekuk: -1.35 - Math.max(0, ayun) * 0.25,
+    };
+    return [2.3 + ayun * 0.12, 0, -0.28 + Math.sin(t * Math.PI * 2 * f) * 0.06];
   }
   if (pose === 'menunjuk') {
-    const denyut = Math.sin((frame / FPS) * 3.2);
-    p.lenganKanan = { x: -0.12, z: -0.34, tekuk: -0.35 };
-    p.lenganKiri = { x: -1.5 + denyut * 0.05, z: 0.1, tekuk: -0.08 };
-    p.genggamKanan = 1; p.genggamKiri = 0.8;
-    return [0.05, 0, 0.14];
+    // Kiri menunjuk (sudah hidup dari hitungPose, ditukar sisinya),
+    // kanan memegang sapu tegak yang bergoyang mengikuti badan.
+    const kanan = p.lenganKanan;
+    p.lenganKanan = {
+      x: -0.18 + Math.sin(t * 1.45 + Math.PI) * 0.14, z: -0.36,
+      tekuk: -0.5 - denyutHalus(t * 3.4) * 0.25,
+    };
+    p.lenganKiri = { x: kanan.x, z: -kanan.z, tekuk: kanan.tekuk };
+    p.genggamKiri = 0.85;
+    return [0.05 + Math.sin(t * 1.45) * 0.05, 0, 0.14 + Math.sin(t * 0.9) * 0.04];
   }
-  p.lenganKanan = { x: -0.1, z: -0.32, tekuk: -0.4 };
-  p.genggamKanan = 1;
-  return [0.06, 0, 0.1];
+  // Berdiri/idle memegang sapu: tangan kanan naik-turun kecil menggenggam
+  // gagang, sapu bergoyang halus; lengan kiri bebas gestur/idle.
+  p.lenganKanan = {
+    x: -0.2 + Math.sin(t * 1.45 + Math.PI) * 0.17, z: -0.35,
+    tekuk: -0.55 - denyutHalus(t * 1.45 + Math.PI - 1.2) * 0.3,
+  };
+  return [0.06 + Math.sin(t * 1.45 + 0.6) * 0.055, 0, 0.1 + Math.sin(t * 0.9) * 0.045];
 }
+
 
 function Sapu({ skala = 1 }: { skala?: number }) {
   const untaian = Array.from({ length: 13 }, (_, i) => i - 6);
@@ -384,7 +570,7 @@ export function StickmanAsalMula(props: KarakterProps) {
     polaBaju = 'motif', topi = 'rambut', ekspresi = 'senyum', pose = 'berdiri',
     frame = 0, bawaSapu = false, warnaCelana = '#37474f',
   } = props;
-  const p = hitungPose(pose, ekspresi, frame);
+  const p = hitungPose(pose, ekspresi, frame, props.bicara);
   const sapuRotasi = bawaSapu ? aturSapu(p, pose, frame) : ([0.06, 0, 0.1] as Vec3);
   const param = paramWajah(props);
   const skalaVec: Vec3 = typeof skala === 'number' ? [skala, skala, skala] : skala;
@@ -436,7 +622,7 @@ export function StickmanAsalMula(props: KarakterProps) {
 
   return (
     <group position={posisi} rotation={[0, rotasiY, 0]} scale={skalaVec}>
-      <group position={[0, p.badanY, 0]} rotation={[p.badanRotX, 0, 0]}>
+      <group position={[p.geserX, p.badanY, 0]} rotation={[p.badanRotX, p.badanRotY, p.badanRotZ]}>
         <KakiA sisi={1} sudut={p.kakiKiri} />
         <KakiA sisi={-1} sudut={p.kakiKanan} />
         {/* Pinggul + torso kemeja ramping */}
@@ -485,7 +671,7 @@ export function StickmanAsalMula(props: KarakterProps) {
         </LenganA>
 
         {/* Kepala bulat besar PUTIH: pusat 1,40, radius 0,30 → puncak 1,70 */}
-        <group position={[0, 1.4, 0]} rotation={[p.kepalaRotX, 0, p.kepalaRotZ]}>
+        <group position={[0, 1.4, 0]} rotation={[p.kepalaRotX, p.kepalaRotY, p.kepalaRotZ]}>
           <Bola posisi={[0, 0, 0]} skala={[0.3, 0.3, 0.285]} warna={PUTIH} kasar={0.5} />
           {/* Telinga putih kecil */}
           {[-1, 1].map((s) => (
@@ -534,7 +720,7 @@ export function ChibiPetani(props: KarakterProps) {
     polaBaju = 'motif', topi = 'rambut', ekspresi = 'senyum', pose = 'berdiri',
     frame = 0, bawaSapu = false, warnaCelana = '#6d4c41',
   } = props;
-  const p = hitungPose(pose, ekspresi, frame);
+  const p = hitungPose(pose, ekspresi, frame, props.bicara);
   // Jongkok chibi: badan turun lebih sedikit (kaki pendek).
   if (pose === 'jongkok') p.badanY *= 0.55;
   const sapuRotasi = bawaSapu ? aturSapu(p, pose, frame) : ([0.06, 0, 0.1] as Vec3);
@@ -586,7 +772,7 @@ export function ChibiPetani(props: KarakterProps) {
 
   return (
     <group position={posisi} rotation={[0, rotasiY, 0]} scale={skalaVec}>
-      <group position={[0, p.badanY, 0]} rotation={[p.badanRotX, 0, 0]}>
+      <group position={[p.geserX, p.badanY, 0]} rotation={[p.badanRotX, p.badanRotY, p.badanRotZ]}>
         <KakiB sisi={1} sudut={p.kakiKiri} />
         <KakiB sisi={-1} sudut={p.kakiKanan} />
         <mesh geometry={GEO_PINGGUL_B} scale={[1, 1, 0.76]} castShadow>
@@ -627,7 +813,7 @@ export function ChibiPetani(props: KarakterProps) {
         </LenganB>
 
         {/* Kepala raksasa chibi: pusat 1,27, radius x 0,40 y 0,43 → puncak 1,70 */}
-        <group position={[0, 1.27, 0]} rotation={[p.kepalaRotX, 0, p.kepalaRotZ]}>
+        <group position={[0, 1.27, 0]} rotation={[p.kepalaRotX, p.kepalaRotY, p.kepalaRotZ]}>
           <Bola posisi={[0, 0, 0]} skala={[0.4, 0.43, 0.37]} warna={kulit} kasar={0.6} />
           {/* Pipi tembam menyatu */}
           {[-1, 1].map((s) => (
@@ -704,7 +890,7 @@ export function StylizedFilm(props: KarakterProps) {
     polaBaju = 'motif', topi = 'rambut', ekspresi = 'senyum', pose = 'berdiri',
     frame = 0, bawaSapu = false, warnaCelana = '#4e342e',
   } = props;
-  const p = hitungPose(pose, ekspresi, frame);
+  const p = hitungPose(pose, ekspresi, frame, props.bicara);
   const sapuRotasi = bawaSapu ? aturSapu(p, pose, frame) : ([0.06, 0, 0.1] as Vec3);
   const param = paramWajah(props);
   const skalaVec: Vec3 = typeof skala === 'number' ? [skala, skala, skala] : skala;
@@ -767,7 +953,7 @@ export function StylizedFilm(props: KarakterProps) {
 
   return (
     <group position={posisi} rotation={[0, rotasiY, 0]} scale={skalaVec}>
-      <group position={[0, p.badanY, 0]} rotation={[p.badanRotX, 0, 0]}>
+      <group position={[p.geserX, p.badanY, 0]} rotation={[p.badanRotX, p.badanRotY, p.badanRotZ]}>
         <KakiC sisi={1} sudut={p.kakiKiri} />
         <KakiC sisi={-1} sudut={p.kakiKanan} />
         <mesh geometry={GEO_PINGGUL_C} scale={[1, 1, 0.74]} castShadow>
@@ -831,7 +1017,7 @@ export function StylizedFilm(props: KarakterProps) {
         </LenganC>
 
         {/* Kepala proporsional: pusat 1,51, tinggi 0,36 → puncak 1,70 */}
-        <group position={[0, 1.51, 0]} rotation={[p.kepalaRotX, 0, p.kepalaRotZ]}>
+        <group position={[0, 1.51, 0]} rotation={[p.kepalaRotX, p.kepalaRotY, p.kepalaRotZ]}>
           <mesh geometry={GEO_KEPALA_C} scale={[1, 1, 0.9]} castShadow>
             <meshStandardMaterial color={kulit} roughness={0.6} />
           </mesh>
@@ -901,9 +1087,10 @@ interface RangkaParam {
 }
 
 /** Lengan+kaki bersama untuk D/E/F; torso & kepala digambar tiap model. */
-function Anggota({ p, param, kain, celana, kulit, topi, pose, bawaSapu, sapuRotasi, sapuSkala = 1 }: {
+function Anggota({ p, param, kain, celana, kulit, topi, pose, bawaSapu, sapuRotasi, sapuSkala = 1, bagian = 'semua' }: {
   p: PoseHasil; param: RangkaParam; kain: string; celana: string; kulit: string;
   topi: string; pose: Pose; bawaSapu: boolean; sapuRotasi: Vec3; sapuSkala?: number;
+  bagian?: 'semua' | 'kaki' | 'lengan';
 }) {
   const Lengan = ({ sisi, sudut, genggam, menunjuk, children }: {
     sisi: 1 | -1; sudut: Sudut; genggam: number; menunjuk?: boolean;
@@ -921,7 +1108,7 @@ function Anggota({ p, param, kain, celana, kulit, topi, pose, bawaSapu, sapuRota
           warna={kulit} kasar={param.kasar} />
         <Kapsul dari={[0, 0, 0]} ke={[0, -param.lenganBawah, 0]}
           r={param.rLengan * 0.78} warna={kulit} kasar={param.kasar} />
-        <group position={[0, -param.lenganBawah, 0]}>
+        <group position={[0, -param.lenganBawah, 0]} rotation={[-sudut.tekuk * 0.35, 0, 0]}>
           <Tangan sisi={sisi} genggam={genggam} warna={kulit}
             r={param.rLengan * 0.95} menunjuk={menunjuk} />
           {children}
@@ -938,7 +1125,7 @@ function Anggota({ p, param, kain, celana, kulit, topi, pose, bawaSapu, sapuRota
           warna={celana} kasar={param.kasar} />
         <Kapsul dari={[0, 0, 0]} ke={[0, -param.betis, 0]} r={param.rKaki * 0.82}
           warna={celana} kasar={param.kasar} />
-        <group position={[0, -param.betis, 0.015]}>
+        <group position={[0, -param.betis, 0.015]} rotation={[(sudut.pergelangan ?? 0) - sudut.x - sudut.tekuk, 0, 0]}>
           <Bola posisi={[0, -0.02, 0.05]}
             skala={[0.06 * param.sepatu, 0.04 * param.sepatu, 0.13 * param.sepatu]}
             warna={topi === 'caping' ? '#37474f' : '#4e342e'} kasar={param.kasar} />
@@ -951,18 +1138,22 @@ function Anggota({ p, param, kain, celana, kulit, topi, pose, bawaSapu, sapuRota
   );
   return (
     <>
-      <Kaki sisi={1} sudut={p.kakiKiri} />
-      <Kaki sisi={-1} sudut={p.kakiKanan} />
-      <Lengan sisi={1} sudut={p.lenganKiri} genggam={p.genggamKiri}
-        menunjuk={pose === 'menunjuk' && bawaSapu} />
-      <Lengan sisi={-1} sudut={p.lenganKanan} genggam={p.genggamKanan}
-        menunjuk={pose === 'menunjuk' && !bawaSapu}>
-        {bawaSapu && (
-          <group position={[0, -0.05, 0.015]} rotation={sapuRotasi}>
-            <Sapu skala={sapuSkala} />
-          </group>
-        )}
-      </Lengan>
+      {bagian !== 'lengan' && <Kaki sisi={1} sudut={p.kakiKiri} />}
+      {bagian !== 'lengan' && <Kaki sisi={-1} sudut={p.kakiKanan} />}
+      {bagian !== 'kaki' && (
+        <Lengan sisi={1} sudut={p.lenganKiri} genggam={p.genggamKiri}
+          menunjuk={pose === 'menunjuk' && bawaSapu} />
+      )}
+      {bagian !== 'kaki' && (
+        <Lengan sisi={-1} sudut={p.lenganKanan} genggam={p.genggamKanan}
+          menunjuk={pose === 'menunjuk' && !bawaSapu}>
+          {bawaSapu && (
+            <group position={[0, -0.05, 0.015]} rotation={sapuRotasi}>
+              <Sapu skala={sapuSkala} />
+            </group>
+          )}
+        </Lengan>
+      )}
     </>
   );
 }
@@ -988,7 +1179,7 @@ export function GameMobile(props: KarakterProps) {
   const { posisi = [0,0,0], rotasiY = 0, skala = 1, warnaBaju = '#2e7d32',
     polaBaju = 'motif', topi = 'rambut', ekspresi = 'senyum', pose = 'berdiri',
     frame = 0, bawaSapu = false, warnaCelana = '#37474f' } = props;
-  const p = hitungPose(pose, ekspresi, frame);
+  const p = hitungPose(pose, ekspresi, frame, props.bicara);
   if (pose === 'jongkok') p.badanY *= 0.7;
   const sapuRotasi = bawaSapu ? aturSapu(p, pose, frame) : ([0.06,0,0.1] as Vec3);
   const param = paramWajah(props);
@@ -998,17 +1189,26 @@ export function GameMobile(props: KarakterProps) {
   const celana = gelapkan(warnaCelana, 0.9);
   return (
     <group position={posisi} rotation={[0, rotasiY, 0]} scale={skalaVec}>
-      <group position={[0, p.badanY, 0]} rotation={[p.badanRotX, 0, 0]}>
+      {/* Kaki di grup stabil; torso+lengan+kepala berputar di pivot pinggul
+          (0,58) melawan pinggul, kaki tidak ikut memutar/meluncur. */}
+      <group position={[p.geserX, p.badanY, 0]}>
         <Anggota p={p} kain={kain} celana={celana} kulit={kulit} topi={topi}
-          pose={pose} bawaSapu={bawaSapu} sapuRotasi={sapuRotasi}
+          pose={pose} bawaSapu={bawaSapu} sapuRotasi={sapuRotasi} bagian="kaki"
+          param={{ bahuY: 0.98, bahuX: 0.24, lenganAtas: 0.24, lenganBawah: 0.22,
+            rLengan: 0.058, pinggulY: 0.58, pinggulX: 0.11, paha: 0.28, betis: 0.26,
+            rKaki: 0.075, kasar: 0.45, sepatu: 1.25 }} />
+        <KotakBulat posisi={[0, 0.56, 0]} ukuran={[0.42, 0.2, 0.32]} radius={0.09}
+          warna={celana} kasar={0.6} />
+        <group position={[0, 0.58, 0]} rotation={[p.badanRotX, p.badanRotY, p.badanRotZ]}>
+        <group position={[0, -0.58, 0]}>
+        <Anggota p={p} kain={kain} celana={celana} kulit={kulit} topi={topi}
+          pose={pose} bawaSapu={bawaSapu} sapuRotasi={sapuRotasi} bagian="lengan"
           param={{ bahuY: 0.98, bahuX: 0.24, lenganAtas: 0.24, lenganBawah: 0.22,
             rLengan: 0.058, pinggulY: 0.58, pinggulX: 0.11, paha: 0.28, betis: 0.26,
             rKaki: 0.075, kasar: 0.45, sepatu: 1.25 }} />
         {/* Torso gemuk kotak membulat ala game mobile */}
         <KotakBulat posisi={[0, 0.8, 0]} ukuran={[0.46, 0.52, 0.34]} radius={0.13}
           warna={kain} kasar={0.5} />
-        <KotakBulat posisi={[0, 0.56, 0]} ukuran={[0.42, 0.2, 0.32]} radius={0.09}
-          warna={celana} kasar={0.6} />
         {polaBajuRender(polaBaju, kain, [0.68, 0.8, 0.92], 0.235, 0.74)}
         <KotakBulat posisi={[0, 0.8, 0.175]} ukuran={[0.16, 0.3, 0.02]} radius={0.008}
           warna={terangkan(kain, 0.3)} kasar={0.5} />
@@ -1016,7 +1216,7 @@ export function GameMobile(props: KarakterProps) {
           <Bola key={y} posisi={[0, y, 0.19]} skala={[0.016,0.016,0.01]} warna={KREM} kasar={0.4} />
         ))}
         {/* Kepala kotak membulat: pusat 1,38 tinggi 0,64 → puncak 1,70 */}
-        <group position={[0, 1.38, 0]} rotation={[p.kepalaRotX, 0, p.kepalaRotZ]}>
+        <group position={[0, 1.38, 0]} rotation={[p.kepalaRotX, p.kepalaRotY, p.kepalaRotZ]}>
           <KotakBulat posisi={[0,0,0]} ukuran={[0.56, 0.64, 0.5]} radius={0.16}
             warna={kulit} kasar={0.45} />
           {[-1,1].map((s) => (
@@ -1041,6 +1241,8 @@ export function GameMobile(props: KarakterProps) {
             </group>
           )}
         </group>
+        </group>
+        </group>
       </group>
     </group>
   );
@@ -1055,7 +1257,7 @@ export function ClayPetani(props: KarakterProps) {
   const { posisi = [0,0,0], rotasiY = 0, skala = 1, warnaBaju = '#2e7d32',
     polaBaju = 'motif', topi = 'rambut', ekspresi = 'senyum', pose = 'berdiri',
     frame = 0, bawaSapu = false, warnaCelana = '#6d4c41' } = props;
-  const p = hitungPose(pose, ekspresi, frame);
+  const p = hitungPose(pose, ekspresi, frame, props.bicara);
   if (pose === 'jongkok') p.badanY *= 0.65;
   const sapuRotasi = bawaSapu ? aturSapu(p, pose, frame) : ([0.06,0,0.1] as Vec3);
   const param = paramWajah(props);
@@ -1147,7 +1349,7 @@ export function KucingPetani(props: KarakterProps) {
   const { posisi = [0,0,0], rotasiY = 0, skala = 1, warnaBaju = '#2e7d32',
     polaBaju = 'motif', topi = 'rambut', ekspresi = 'senyum', pose = 'berdiri',
     frame = 0, bawaSapu = false, warnaCelana = '#4e342e' } = props;
-  const p = hitungPose(pose, ekspresi, frame);
+  const p = hitungPose(pose, ekspresi, frame, props.bicara);
   if (pose === 'jongkok') p.badanY *= 0.7;
   const sapuRotasi = bawaSapu ? aturSapu(p, pose, frame) : ([0.06,0,0.1] as Vec3);
   const param = paramWajah(props);
@@ -1160,7 +1362,7 @@ export function KucingPetani(props: KarakterProps) {
   const t = frame / FPS;
   return (
     <group position={posisi} rotation={[0, rotasiY, 0]} scale={skalaVec}>
-      <group position={[0, p.badanY, 0]} rotation={[p.badanRotX, 0, 0]}>
+      <group position={[p.geserX, p.badanY, 0]} rotation={[p.badanRotX, p.badanRotY, p.badanRotZ]}>
         <Anggota p={p} kain={kain} celana={celana} kulit={bulu} topi={topi}
           pose={pose} bawaSapu={bawaSapu} sapuRotasi={sapuRotasi}
           param={{ bahuY: 0.96, bahuX: 0.2, lenganAtas: 0.25, lenganBawah: 0.23,
@@ -1188,7 +1390,7 @@ export function KucingPetani(props: KarakterProps) {
           <meshStandardMaterial color={terangkan(kain,0.3)} roughness={0.9} />
         </mesh>
         {/* Kepala kucing: pusat 1,32, telinga sampai ~1,70 */}
-        <group position={[0,1.32,0]} rotation={[p.kepalaRotX,0,p.kepalaRotZ]}>
+        <group position={[0,1.32,0]} rotation={[p.kepalaRotX,p.kepalaRotY,p.kepalaRotZ]}>
           <Bola posisi={[0,0,0]} skala={[0.3,0.27,0.26]} warna={bulu} kasar={0.85} />
           {/* Pipi + moncong krem */}
           {[-1,1].map((s) => (

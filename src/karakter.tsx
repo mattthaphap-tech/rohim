@@ -48,7 +48,8 @@ declare module 'react' {
 }
 
 export type Ekspresi = 'senyum' | 'kaget' | 'marah' | 'tertawa' | 'bingung' | 'bangga' | 'serius';
-export type Pose = 'berdiri' | 'jalan' | 'lari' | 'menunjuk' | 'membawa' | 'jongkok';
+export type Pose = 'berdiri' | 'jalan' | 'lari' | 'menunjuk' | 'membawa' | 'jongkok'
+  | 'membuka' | 'menyemprot' | 'menggiring';
 export type Topi = 'rambut' | 'caping' | 'peci' | 'topi-biru';
 export type PolaBaju = 'motif' | 'garis' | 'bintik' | 'polos';
 export type AlasKaki = 'sepatu' | 'sandal';

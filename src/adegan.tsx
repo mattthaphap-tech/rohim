@@ -139,32 +139,32 @@ interface Aktor {
 const RIAN_PEMATANG: Vec3 = [-4.55, 0.36, 6.75];
 const TETANGGA_PEMATANG: Vec3 = [-5.95, 0.36, 6.95];
 
-function aktor(shot: number, u: number): { rian: Aktor; tetangga: Aktor } {
+function aktor(shot: number, u: number, uLinear: number = u): { rian: Aktor; tetangga: Aktor } {
   const rian: Aktor = { posisi: RIAN_PEMATANG, rotasiY: 0.12, pose: 'berdiri', ekspresi: 'senyum', tampak: true };
   const tetangga: Aktor = { posisi: TETANGGA_PEMATANG, rotasiY: 0.1, pose: 'berdiri', ekspresi: 'senyum', bawaSapu: true, tampak: true };
   switch (shot) {
     case 1:
-      rian.posisi = [-4.35, 0.2, 5.05]; rian.rotasiY = -0.6; rian.pose = 'menunjuk'; rian.ekspresi = 'senyum';
+      rian.posisi = [-4.35, 0.2, 5.05]; rian.rotasiY = -0.6; rian.pose = 'menggiring'; rian.ekspresi = 'senyum';
       tetangga.tampak = false; break;
     case 2:
       rian.posisi = [-3.55, 0.36, 5.6]; rian.rotasiY = -0.5; rian.pose = 'jongkok'; rian.ekspresi = 'senyum';
       tetangga.tampak = false; break;
     case 3:
-      tetangga.posisi = [lerp(-11.5, -7.0, u), 0, 8.1]; tetangga.rotasiY = Math.PI / 2;
+      tetangga.posisi = [lerp(-11.5, -7.0, uLinear), 0, 8.1]; tetangga.rotasiY = Math.PI / 2;
       tetangga.pose = 'lari'; tetangga.ekspresi = 'kaget';
       rian.tampak = false; break;
     case 4:
       tetangga.pose = 'menunjuk'; tetangga.ekspresi = 'marah'; tetangga.rotasiY = 0.75; tetangga.bicara = true;
       rian.rotasiY = -0.3; rian.ekspresi = 'serius'; break;
     case 5:
-      rian.posisi = [-4.7, 0.36, 6.35]; rian.rotasiY = 0.55; rian.pose = 'menunjuk'; rian.ekspresi = 'senyum';
+      rian.posisi = [-4.7, 0.36, 6.35]; rian.rotasiY = 0.55; rian.pose = 'membuka'; rian.ekspresi = 'senyum';
       tetangga.ekspresi = 'bingung'; tetangga.rotasiY = 0.4; break;
     case 6: case 7: case 8:
       rian.tampak = shot === 8; tetangga.tampak = shot === 8;
       if (shot === 8) { rian.ekspresi = 'serius'; tetangga.ekspresi = 'bingung'; tetangga.bawaSapu = false; }
       break;
     case 9:
-      rian.posisi = [-3.7, 0.36, 6.5]; rian.rotasiY = -0.45; rian.pose = 'menunjuk'; rian.ekspresi = 'serius';
+      rian.posisi = [-3.7, 0.36, 6.5]; rian.rotasiY = -0.45; rian.pose = 'menyemprot'; rian.ekspresi = 'serius';
       tetangga.ekspresi = 'bingung'; break;
     case 10:
       rian.pose = 'menunjuk'; rian.ekspresi = 'senyum'; rian.rotasiY = -0.25;
@@ -172,7 +172,7 @@ function aktor(shot: number, u: number): { rian: Aktor; tetangga: Aktor } {
     case 11: case 12: case 13:
       rian.tampak = false; tetangga.tampak = false; break;
     case 14:
-      rian.posisi = [-3.9, 0.36, 6.7]; rian.rotasiY = -0.7; rian.pose = 'menunjuk'; rian.ekspresi = 'senyum';
+      rian.posisi = [-3.9, 0.36, 6.7]; rian.rotasiY = -0.7; rian.pose = 'menggiring'; rian.ekspresi = 'senyum';
       tetangga.ekspresi = 'bingung'; break;
     case 15:
       rian.ekspresi = 'bangga'; tetangga.ekspresi = 'bangga'; tetangga.bawaSapu = false; break;
@@ -187,12 +187,12 @@ function aktor(shot: number, u: number): { rian: Aktor; tetangga: Aktor } {
       tetangga.posisi = [-4.75, 0.36, 6.7]; tetangga.pose = 'membawa'; tetangga.bawaSapu = false;
       tetangga.ekspresi = 'senyum'; break;
     case 19:
-      tetangga.posisi = lerp3([-7.4, 0.36, 6.6], [-6.15, 0.36, 6.8], u);
+      tetangga.posisi = lerp3([-7.4, 0.36, 6.6], [-6.15, 0.36, 6.8], uLinear);
       tetangga.pose = 'jalan'; tetangga.bawaSapu = false; tetangga.ekspresi = 'senyum'; tetangga.rotasiY = 1.15;
       rian.ekspresi = 'senyum'; break;
     case 20:
       tetangga.pose = 'menunjuk'; tetangga.bawaSapu = false; tetangga.ekspresi = 'senyum'; tetangga.rotasiY = 0.55;
-      rian.ekspresi = 'senyum'; rian.rotasiY = -0.3; break;
+      rian.ekspresi = 'tertawa'; rian.rotasiY = -0.3; break;
     case 21:
       rian.pose = 'menunjuk'; rian.ekspresi = 'senyum'; rian.rotasiY = -0.35;
       tetangga.bawaSapu = false; tetangga.ekspresi = 'bangga'; break;
@@ -216,8 +216,9 @@ export function Adegan({ frame, fps = 30, cahaya = true, komponenKarakter }: Ade
   const camera = useThree((s) => s.camera);
   const detik = Math.min(frame / fps, DURASI_ADEGAN - 0.001);
   const shot = SHOT_ADEGAN.find((s) => detik >= s.mulai && detik < s.selesai) ?? SHOT_ADEGAN[SHOT_ADEGAN.length - 1];
-  const u = ease((detik - shot.mulai) / (shot.selesai - shot.mulai));
-  const posKamera = lerp3(shot.posA, shot.posB, u);
+  const uLinear = clamp01((detik - shot.mulai) / (shot.selesai - shot.mulai));
+  const u = ease(uLinear);
+  const posKamera = lerp3(shot.posA, shot.posB, shot.n === 3 ? uLinear : u);
   if (shot.n === 3) posKamera[1] += Math.sin(detik * 13) * 0.025;
   const lihat = lerp3(shot.lihatA, shot.lihatB, u);
   camera.position.set(posKamera[0], posKamera[1], posKamera[2]);
@@ -227,7 +228,7 @@ export function Adegan({ frame, fps = 30, cahaya = true, komponenKarakter }: Ade
     cam.fov = 55; cam.near = 0.1; cam.far = 220; cam.updateProjectionMatrix?.();
   }
 
-  const { rian, tetangga } = aktor(shot.n, u);
+  const { rian, tetangga } = aktor(shot.n, u, uLinear);
   const bukaKandang = shot.n === 1 ? lerp(0.45, 1, u) : shot.n === 14 ? lerp(1, 0.55, u) : 1;
   const fasePadi = detik < 32.71 ? 'muda' : detik < 40.85 ? 'hijau' : 'kuning';
   const suasana = detik >= 30.96 && detik < 32.71 ? 'sore' : 'siang';
