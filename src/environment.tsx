@@ -2781,8 +2781,7 @@ export function Environment({
         warnaAtap="#96603c"
       />
 
-      {/* kandang bebek di sudut halaman rumah */}
-      <KandangBebekEnv position={[-17.6, 0, -7.1]} rotationY={Math.PI / 2 + 0.18} scale={0.92} />
+      {/* kandang bebek utama ada di tepi barat sawah (adegan.tsx), bukan dua kandang */}
 
       {/* kelapa sekeliling sawah & jalan */}
       {KELAPA_SET.map((p, i) => (

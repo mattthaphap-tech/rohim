@@ -6,7 +6,11 @@
  * padi hijau 0,92 m, padi kuning 0,88 m), tidak ada shot kosong.
  *
  * Koordinat: sawah x -9..9, z -7..7, air y≈0,22, pematang selatan
- * z=7 (y≈0,36), jalan tanah z=8, kandang (-6,8, 4,6).
+ * z=7 (y≈0,36), jalan tanah z=8. Kandang bebek di TEPI BARAT sawah
+ * (-10,5, 5,0) di daratan halaman rumah (x -12..-9), pintu menghadap
+ * timur ke sawah; bebek keluar pintu lalu masuk petak. Arah hadap
+ * karakter mengikuti aksi: melihat sawah = membelakangi kamera
+ * (menghadap utara, rotY≈π), bicara = menghadap lawan, jalan = searah.
  * Semua gerak fungsi murni dari frame (deterministik).
  */
 import React from 'react';
@@ -37,23 +41,23 @@ export interface ShotAdegan {
 
 /** Shot per kalimat voice Matt; kamera selalu menghadap subjek narasi. */
 export const SHOT_ADEGAN: ShotAdegan[] = [
-  { n: 1, mulai: 0, selesai: 2.95, catatan: 'HOOK: kamera di dalam pagar (z<9,45) dekat pintu kandang; 30 bebek sudah mengalir masuk sawah sejak frame 0, Rian di samping pintu menunjuk kawanan', posA: [-2.1, 1.55, 8.0], posB: [-2.5, 1.45, 7.55], lihatA: [-5.05, 0.55, 4.1], lihatB: [-4.95, 0.55, 4.0] },
-  { n: 2, mulai: 2.95, selesai: 4.33, catatan: 'Padi dua minggu: rumpun muda pendek setinggi bebek, Rian jongkok menyentuh daun', posA: [-1.4, 0.95, 7.6], posB: [-1.7, 0.9, 7.3], lihatA: [-3.2, 0.55, 4.6], lihatB: [-3.2, 0.55, 4.6] },
+  { n: 1, mulai: 0, selesai: 2.95, catatan: 'HOOK: kandang di tepi barat sawah dekat rumah, pintu timur terbuka; 30 bebek mengalir keluar pintu masuk sawah sejak frame 0, Rian di pematang tepi menggiring menghadap kawanan', posA: [-3.6, 1.85, 1.4], posB: [-3.9, 1.78, 1.75], lihatA: [-9.1, 0.62, 5.25], lihatB: [-8.95, 0.62, 5.2] },
+  { n: 2, mulai: 2.95, selesai: 4.33, catatan: 'Padi dua minggu: rumpun muda pendek setinggi bebek, Rian jongkok menyentuh daun', posA: [-0.55, 1.45, 9.9], posB: [-0.85, 1.4, 9.6], lihatA: [-3.55, 0.55, 6.3], lihatB: [-3.55, 0.55, 6.3] },
   { n: 3, mulai: 4.33, selesai: 6.31, catatan: 'Tetangga LARI membawa sapu (kipas ijuk terlihat) di jalan tanah', posA: [-11.5, 1.75, 13.4], posB: [-7.2, 1.75, 13.4], lihatA: [-11.5, 1.15, 8.1], lihatB: [-7.2, 1.15, 8.1] },
   { n: 4, mulai: 6.31, selesai: 9.15, catatan: 'Two-shot: tetangga menunjuk panik berteriak, Rian tenang, bebek di latar sawah', posA: [-2.2, 1.85, 11.2], posB: [-2.5, 1.8, 10.8], lihatA: [-5.2, 1.35, 6.9], lihatB: [-5.2, 1.35, 6.9] },
-  { n: 5, mulai: 9.15, selesai: 12.03, catatan: 'Rian tersenyum membuka pagar lebih lebar, bebek mengalir masuk petak', posA: [-1.9, 1.7, 10.6], posB: [-2.3, 1.65, 10.2], lihatA: [-4.9, 1.0, 5.6], lihatB: [-4.9, 1.0, 5.6] },
+  { n: 5, mulai: 9.15, selesai: 12.03, catatan: 'Rian tersenyum membuka pintu kandang tepi sawah lebih lebar menghadap pintu, bebek mengalir masuk petak', posA: [-3.2, 1.95, 11.6], posB: [-3.6, 1.9, 11.2], lihatA: [-8.2, 0.85, 5.3], lihatB: [-8.2, 0.85, 5.3] },
   { n: 6, mulai: 12.03, selesai: 14.34, catatan: 'Keong mas menyerang: kelompok keong + telur pink di batang padi muda, daun rusak', posA: [1.15, 0.95, 7.3], posB: [0.95, 0.9, 7.05], lihatA: [0.15, 0.42, 5.35], lihatB: [0.15, 0.42, 5.35] },
   { n: 7, mulai: 14.34, selesai: 16.4, catatan: 'MALAM: keong memakan batang padi muda dari dekat, cahaya biru gelap', posA: [1.0, 0.82, 6.95], posB: [0.85, 0.78, 6.75], lihatA: [0.18, 0.4, 5.4], lihatB: [0.18, 0.4, 5.4] },
-  { n: 8, mulai: 16.4, selesai: 18.73, catatan: 'Seperempat petak rusak: petak cokelat gundul di sudut, sisanya hijau; berdua menatap', posA: [3.5, 5.2, 11.5], posB: [2.6, 4.6, 10.8], lihatA: [-2.2, 0.3, 2.2], lihatB: [-2.2, 0.3, 2.2] },
+  { n: 8, mulai: 16.4, selesai: 18.73, catatan: 'Seperempat petak rusak: petak cokelat gundul di sudut, sisanya hijau; berdua menatap', posA: [3.4, 5.4, 13.2], posB: [2.7, 4.9, 12.6], lihatA: [-2.7, 0.3, 3.6], lihatB: [-2.7, 0.3, 3.6] },
   { n: 9, mulai: 18.73, selesai: 21.02, catatan: 'Pestisida dicoba: Rian menyemprot, keong di foreground tetap bergerak datang', posA: [-0.6, 1.5, 9.8], posB: [-0.9, 1.45, 9.4], lihatA: [-3.4, 0.9, 5.4], lihatB: [-3.4, 0.9, 5.4] },
   { n: 10, mulai: 21.02, selesai: 23.74, catatan: 'PIVOT: Rian senyum menunjuk kawanan bebek yang bekerja di sawah', posA: [-1.6, 1.8, 10.8], posB: [-1.9, 1.75, 10.4], lihatA: [-4.6, 1.05, 5.8], lihatB: [-4.6, 1.05, 5.8] },
   { n: 11, mulai: 23.74, selesai: 27.09, catatan: 'Bebek doyan keong: bebek hero mematuk keong kecil, kawanan mematuk di sekitar', posA: [1.55, 1.75, 8.75], posB: [1.4, 1.68, 8.55], lihatA: [0.55, 0.3, 6.3], lihatB: [0.55, 0.3, 6.3] },
   { n: 12, mulai: 27.09, selesai: 29.39, catatan: 'Kaki mengaduk lumpur: low angle kaki bebek + riak lumpur keruh, gulma tercabut', posA: [2.9, 1.4, 8.25], posB: [2.75, 1.35, 8.05], lihatA: [1.75, 0.25, 6.1], lihatB: [1.75, 0.25, 6.1] },
   { n: 13, mulai: 29.39, selesai: 30.96, catatan: 'Kotoran jadi pupuk: bebek di antara rumpun hijau segar, gundukan pupuk terlihat', posA: [-0.5, 1.0, 6.6], posB: [-0.75, 0.95, 6.4], lihatA: [-1.9, 0.45, 4.5], lihatB: [-1.9, 0.45, 4.5] },
-  { n: 14, mulai: 30.96, selesai: 32.71, catatan: 'SORE: bebek berbaris digiring pulang ke kandang, Rian menggiring', posA: [-0.8, 1.9, 11.4], posB: [-1.4, 1.85, 11.0], lihatA: [-4.8, 0.85, 5.4], lihatB: [-5.2, 0.85, 5.2] },
+  { n: 14, mulai: 30.96, selesai: 32.71, catatan: 'SORE: bebek berbaris digiring pulang lewat pintu kandang tepi sawah, Rian menggiring dari belakang kawanan', posA: [-2.4, 2.1, 12.0], posB: [-3.0, 2.05, 11.6], lihatA: [-7.8, 0.75, 5.5], lihatB: [-8.1, 0.75, 5.4] },
   { n: 15, mulai: 32.71, selesai: 35.86, catatan: 'Beberapa minggu kemudian: padi hijau rapat setinggi pinggang, pagi cerah, berdua bangga', posA: [-0.9, 2.85, 9.25], posB: [-1.15, 2.75, 9.0], lihatA: [-5.0, 0.9, 6.0], lihatB: [-5.0, 0.9, 6.0] },
   { n: 16, mulai: 35.86, selesai: 39.16, catatan: 'Keong berkurang, hemat pestisida: alat semprot tergeletak tak dipakai, bebek patroli, rumpun bersih', posA: [0.0, 2.65, 9.3], posB: [-0.25, 2.55, 9.05], lihatA: [-4.05, 0.8, 5.8], lihatB: [-4.05, 0.8, 5.8] },
-  { n: 17, mulai: 39.16, selesai: 40.85, catatan: 'Tetangga menatap lama: close-up ekspresi bingung berubah paham, bebek latar', posA: [-3.9, 1.95, 10.3], posB: [-4.05, 1.92, 10.05], lihatA: [-5.85, 1.7, 7.0], lihatB: [-5.85, 1.7, 7.0] },
+  { n: 17, mulai: 39.16, selesai: 40.85, catatan: 'Tetangga menatap lama ke sawah (profil dari samping, wajah tidak ke kamera): ekspresi bingung berubah paham', posA: [-3.15, 1.95, 4.85], posB: [-3.35, 1.92, 5.05], lihatA: [-5.9, 1.45, 6.95], lihatB: [-5.9, 1.45, 6.95] },
   { n: 18, mulai: 40.85, selesai: 43.21, catatan: 'Panen: padi emas, berdua memanen, karung gabah penuh berjejer di pematang', posA: [-0.2, 2.0, 12.2], posB: [-0.6, 1.95, 11.8], lihatA: [-3.6, 1.0, 6.2], lihatB: [-3.6, 1.0, 6.2] },
   { n: 19, mulai: 43.21, selesai: 45.07, catatan: 'Musim berikutnya tetangga datang lagi berjalan di pematang, bebek mengikuti di belakang', posA: [-1.2, 1.9, 11.8], posB: [-1.6, 1.85, 11.4], lihatA: [-5.0, 1.1, 6.6], lihatB: [-5.2, 1.1, 6.6] },
   { n: 20, mulai: 45.07, selesai: 46.24, catatan: 'Bukan membawa sapu: tangan tetangga kosong terangkat, Rian tertawa', posA: [-2.6, 1.9, 11.0], posB: [-2.8, 1.87, 10.8], lihatA: [-5.2, 1.35, 6.8], lihatB: [-5.2, 1.35, 6.8] },
@@ -71,9 +75,13 @@ const geser = (detik: number, a: number, b: number) => ease(clamp01((detik - a) 
 
 /* Kawanan 30 bebek: target terkonsentrasi di petak selatan-tengah
    supaya selalu terbaca dalam frame, bukan titik di aerial. */
-const KANDANG_POS: Vec3 = [-6.8, 0.18, 4.6];
-const KANDANG_ROT = 0.6;
-const PINTU: Vec3 = [-5.32, 0.2, 3.58];
+// Kandang di daratan tepi barat sawah (halaman rumah x -12..-9),
+// BUKAN di dalam petak. Skala 0,8: tapak x -11,94..-9,06 (seluruhnya
+// di daratan), z 3,88..6,12. Pintu sisi +X menghadap sawah di timur.
+const KANDANG_POS: Vec3 = [-10.5, 0.02, 5.0];
+const KANDANG_ROT = 0;
+const KANDANG_SKALA = 0.8;
+const PINTU: Vec3 = [-8.85, 0.12, 5.0];
 
 interface BebekKawanan {
   awal: Vec3; target: Vec3; pematang: Vec3; barisPulang: Vec3;
@@ -85,10 +93,10 @@ const KAWANAN: BebekKawanan[] = Array.from({ length: 30 }, (_, i) => {
   const kolom = i % 6;
   const baris = Math.floor(i / 6);
   return {
-    awal: [KANDANG_POS[0] + Math.cos(a) * 0.85, 0.2, KANDANG_POS[2] + Math.sin(a) * 0.65],
+    awal: [KANDANG_POS[0] + Math.cos(a) * 0.95, 0.05, KANDANG_POS[2] + Math.sin(a) * 0.7],
     target: [-5.6 + kolom * 1.55 + Math.sin(a * 3) * 0.35, 0.2, 0.6 + baris * 1.05 + Math.cos(a * 2) * 0.3],
     pematang: [-6.4 + (i % 10) * 0.78, 0.36, 6.85 + Math.floor(i / 10) * 0.3],
-    barisPulang: [-5.9 + (i % 10) * 0.62, 0.2, 4.9 + Math.floor(i / 10) * 0.55],
+    barisPulang: [-11.3 + (i % 6) * 0.32, 0.05, 4.35 + Math.floor(i / 6) * 0.32],
     tunda: (i % 10) * 0.09,
     fase: a,
     radius: 0.34 + (i % 4) * 0.13,
@@ -99,9 +107,9 @@ const KAWANAN: BebekKawanan[] = Array.from({ length: 30 }, (_, i) => {
 });
 
 function posisiKawanan(b: BebekKawanan, detik: number): Vec3 {
-  // +1,6: di frame 0 kawanan sudah keluar pintu mengalir ke sawah (hook terbaca);
-  // pembagi 3,4 menjaga aliran tetap bergerak sampai akhir shot 1.
-  const p = ease(clamp01((detik + 1.6 - b.tunda) / 3.4));
+  // +1,35: di frame 0 kawanan sudah mengalir keluar pintu kandang tepi
+  // masuk sawah (hook terbaca), sebagian masih di pintu/daratan tepi.
+  const p = ease(clamp01((detik + 1.35 - b.tunda) / 3.4));
   const q0 = lerp3(b.awal, PINTU, p);
   const q1 = lerp3(PINTU, b.target, p);
   let pos = lerp3(q0, q1, p);
@@ -111,9 +119,14 @@ function posisiKawanan(b: BebekKawanan, detik: number): Vec3 {
     pos = [lerp(pos[0], b.target[0] + Math.cos(w) * b.radius, tiba), 0.2,
       lerp(pos[2], b.target[2] + Math.sin(w) * b.radius, tiba)];
   }
-  // Sore digiring pulang: berbaris menuju kandang (30,96–32,71).
+  // Sore digiring pulang: lewat pintu dulu baru masuk kandang tepi
+  // (bezier pos -> pintu -> dalam kandang, tidak menembus pagar kandang).
   const pulang = geser(detik, 30.7, 32.2);
-  if (pulang > 0 && detik < 32.71) pos = lerp3(pos, b.barisPulang, pulang);
+  if (pulang > 0 && detik < 32.71) {
+    const r0 = lerp3(pos, PINTU, pulang);
+    const r1 = lerp3(PINTU, b.barisPulang, pulang);
+    pos = lerp3(r0, r1, pulang);
+  }
   // Minggu berikutnya: patroli lagi; panen duduk di pematang.
   if (detik >= 32.71) {
     const w = detik * b.kecepatan + b.fase;
@@ -140,66 +153,66 @@ const RIAN_PEMATANG: Vec3 = [-4.55, 0.36, 6.75];
 const TETANGGA_PEMATANG: Vec3 = [-5.95, 0.36, 6.95];
 
 function aktor(shot: number, u: number, uLinear: number = u): { rian: Aktor; tetangga: Aktor } {
-  const rian: Aktor = { posisi: RIAN_PEMATANG, rotasiY: 0.12, pose: 'berdiri', ekspresi: 'senyum', tampak: true };
-  const tetangga: Aktor = { posisi: TETANGGA_PEMATANG, rotasiY: 0.1, pose: 'berdiri', ekspresi: 'senyum', bawaSapu: true, tampak: true };
+  const rian: Aktor = { posisi: RIAN_PEMATANG, rotasiY: -2.95, pose: 'berdiri', ekspresi: 'senyum', tampak: true }; // default menatap sawah
+  const tetangga: Aktor = { posisi: TETANGGA_PEMATANG, rotasiY: 3.05, pose: 'berdiri', ekspresi: 'senyum', bawaSapu: true, tampak: true }; // default menatap sawah
   switch (shot) {
     case 1:
-      rian.posisi = [-4.35, 0.2, 5.05]; rian.rotasiY = -0.6; rian.pose = 'menggiring'; rian.ekspresi = 'senyum';
+      rian.posisi = [-8.95, 0.36, 6.35]; // di pematang tepi barat rian.rotasiY = 2.0; // di pematang tepi, menggiring bebek keluar pintu ke sawah (timur laut) rian.pose = 'menggiring'; rian.ekspresi = 'senyum';
       tetangga.tampak = false; break;
     case 2:
-      rian.posisi = [-3.55, 0.36, 5.6]; rian.rotasiY = -0.5; rian.pose = 'jongkok'; rian.ekspresi = 'senyum';
+      rian.posisi = [-3.55, 0.36, 6.55]; // jongkok di pematang selatan rian.rotasiY = -2.75; // jongkok menghadap rumpun padi di utara rian.pose = 'jongkok'; rian.ekspresi = 'senyum';
       tetangga.tampak = false; break;
     case 3:
       tetangga.posisi = [lerp(-11.5, -7.0, uLinear), 0, 8.1]; tetangga.rotasiY = Math.PI / 2;
       tetangga.pose = 'lari'; tetangga.ekspresi = 'kaget';
       rian.tampak = false; break;
     case 4:
-      tetangga.pose = 'menunjuk'; tetangga.ekspresi = 'marah'; tetangga.rotasiY = 0.75; tetangga.bicara = true;
-      rian.rotasiY = -0.3; rian.ekspresi = 'serius'; break;
+      tetangga.pose = 'menunjuk'; tetangga.ekspresi = 'marah'; tetangga.rotasiY = 2.2; tetangga.bicara = true; // menunjuk bebek di sawah sambil bicara ke Rian
+      rian.rotasiY = -1.43; rian.ekspresi = 'serius'; break; // menghadap tetangga
     case 5:
-      rian.posisi = [-4.7, 0.36, 6.35]; rian.rotasiY = 0.55; rian.pose = 'membuka'; rian.ekspresi = 'senyum';
-      tetangga.ekspresi = 'bingung'; tetangga.rotasiY = 0.4; break;
+      rian.posisi = [-8.5, 0.36, 5.95]; rian.rotasiY = -2.63; rian.pose = 'membuka'; rian.ekspresi = 'senyum'; // menghadap pintu kandang
+      tetangga.ekspresi = 'bingung'; tetangga.rotasiY = -2.2; break; // menatap Rian/kandang di barat laut
     case 6: case 7: case 8:
       rian.tampak = shot === 8; tetangga.tampak = shot === 8;
-      if (shot === 8) { rian.ekspresi = 'serius'; tetangga.ekspresi = 'bingung'; tetangga.bawaSapu = false; }
+      if (shot === 8) { rian.ekspresi = 'serius'; rian.rotasiY = -2.95; tetangga.ekspresi = 'bingung'; tetangga.rotasiY = 3.08; tetangga.bawaSapu = false; } // berdua menatap petak rusak
       break;
     case 9:
-      rian.posisi = [-3.7, 0.36, 6.5]; rian.rotasiY = -0.45; rian.pose = 'menyemprot'; rian.ekspresi = 'serius';
-      tetangga.ekspresi = 'bingung'; break;
+      rian.posisi = [-3.7, 0.36, 6.5]; rian.rotasiY = -2.8; rian.pose = 'menyemprot'; rian.ekspresi = 'serius'; // menyemprot ke sawah utara
+      tetangga.ekspresi = 'bingung'; tetangga.rotasiY = 2.0; break; // menonton Rian menyemprot
     case 10:
-      rian.pose = 'menunjuk'; rian.ekspresi = 'senyum'; rian.rotasiY = -0.25;
-      tetangga.ekspresi = 'bingung'; break;
+      rian.pose = 'menunjuk'; rian.ekspresi = 'senyum'; rian.rotasiY = -2.85; // menunjuk kawanan di sawah
+      tetangga.ekspresi = 'bingung'; tetangga.rotasiY = 2.1; break;
     case 11: case 12: case 13:
       rian.tampak = false; tetangga.tampak = false; break;
     case 14:
-      rian.posisi = [-3.9, 0.36, 6.7]; rian.rotasiY = -0.7; rian.pose = 'menggiring'; rian.ekspresi = 'senyum';
-      tetangga.ekspresi = 'bingung'; break;
+      rian.posisi = [-7.55, 0.36, 6.4]; rian.rotasiY = -1.9; rian.pose = 'menggiring'; rian.ekspresi = 'senyum'; // menggiring ke kandang barat
+      tetangga.ekspresi = 'bingung'; tetangga.rotasiY = -1.8; break;
     case 15:
-      rian.ekspresi = 'bangga'; tetangga.ekspresi = 'bangga'; tetangga.bawaSapu = false; break;
+      rian.ekspresi = 'bangga'; rian.rotasiY = -3.0; tetangga.ekspresi = 'bangga'; tetangga.rotasiY = 3.0; tetangga.bawaSapu = false; break; // berdua menatap padi hijau, membelakangi kamera
     case 16:
-      rian.pose = 'menunjuk'; rian.ekspresi = 'bangga'; rian.rotasiY = -0.3;
-      tetangga.ekspresi = 'senyum'; tetangga.bawaSapu = false; break;
+      rian.pose = 'menunjuk'; rian.ekspresi = 'bangga'; rian.rotasiY = -2.9; // menunjuk sawah bersih
+      tetangga.ekspresi = 'senyum'; tetangga.rotasiY = 3.05; tetangga.bawaSapu = false; break;
     case 17:
-      tetangga.ekspresi = u < 0.55 ? 'bingung' : 'bangga'; tetangga.bawaSapu = false; tetangga.rotasiY = 0.25;
-      rian.ekspresi = 'senyum'; break;
+      tetangga.ekspresi = u < 0.55 ? 'bingung' : 'bangga'; tetangga.bawaSapu = false; tetangga.rotasiY = Math.PI; // menatap sawah, profil ke kamera samping
+      rian.tampak = false; break; // fokus tetangga menatap sawah
     case 18:
-      rian.posisi = [-3.3, 0.36, 6.55]; rian.pose = 'jongkok'; rian.rotasiY = -0.4; rian.ekspresi = 'bangga';
-      tetangga.posisi = [-4.75, 0.36, 6.7]; tetangga.pose = 'membawa'; tetangga.bawaSapu = false;
-      tetangga.ekspresi = 'senyum'; break;
+      rian.posisi = [-3.3, 0.36, 6.55]; rian.pose = 'jongkok'; rian.rotasiY = -2.85; rian.ekspresi = 'bangga'; // memanen menghadap padi
+      tetangga.posisi = [-4.75, 0.36, 6.7]; tetangga.pose = 'berdiri'; // baru meletakkan karung, menatap jejeran karung tetangga.bawaSapu = false;
+      tetangga.rotasiY = 1.35; tetangga.ekspresi = 'senyum'; break; // menatap karung penuh di timur
     case 19:
       tetangga.posisi = lerp3([-7.4, 0.36, 6.6], [-6.15, 0.36, 6.8], uLinear);
-      tetangga.pose = 'jalan'; tetangga.bawaSapu = false; tetangga.ekspresi = 'senyum'; tetangga.rotasiY = 1.15;
-      rian.ekspresi = 'senyum'; break;
+      tetangga.pose = 'jalan'; tetangga.bawaSapu = false; tetangga.ekspresi = 'senyum'; tetangga.rotasiY = Math.PI / 2; // jalan ke timur searah langkah
+      rian.ekspresi = 'senyum'; rian.rotasiY = -1.5; break; // menatap tetangga datang
     case 20:
-      tetangga.pose = 'menunjuk'; tetangga.bawaSapu = false; tetangga.ekspresi = 'senyum'; tetangga.rotasiY = 0.55;
-      rian.ekspresi = 'tertawa'; rian.rotasiY = -0.3; break;
+      tetangga.pose = 'menunjuk'; tetangga.bawaSapu = false; tetangga.ekspresi = 'senyum'; tetangga.rotasiY = 1.65; // menunjukkan tangan kosong ke Rian
+      rian.ekspresi = 'tertawa'; rian.rotasiY = -1.45; break; // menghadap tetangga
     case 21:
-      rian.pose = 'menunjuk'; rian.ekspresi = 'senyum'; rian.rotasiY = -0.35;
-      tetangga.bawaSapu = false; tetangga.ekspresi = 'bangga'; break;
+      rian.pose = 'menunjuk'; rian.ekspresi = 'senyum'; rian.rotasiY = -2.0; // menunjuk 20 bebek masuk dari barat
+      tetangga.bawaSapu = false; tetangga.ekspresi = 'bangga'; tetangga.rotasiY = -1.75; break;
     case 22:
-      rian.posisi = [-4.25, 0.36, 6.8]; rian.ekspresi = 'senyum'; rian.rotasiY = 0.05;
+      rian.posisi = [-4.25, 0.36, 6.8]; rian.ekspresi = 'senyum'; rian.rotasiY = -1.5; // menghadap tetangga
       tetangga.posisi = [-5.7, 0.36, 6.85]; tetangga.pose = 'menunjuk'; tetangga.bawaSapu = false;
-      tetangga.ekspresi = 'senyum'; tetangga.rotasiY = 0.3; tetangga.bicara = true; break;
+      tetangga.ekspresi = 'senyum'; tetangga.rotasiY = 1.65; tetangga.bicara = true; break; // bicara ke Rian
     default: break;
   }
   return { rian, tetangga };
@@ -230,7 +243,7 @@ export function Adegan({ frame, fps = 30, cahaya = true, komponenKarakter }: Ade
 
   const { rian, tetangga } = aktor(shot.n, u, uLinear);
   const bukaKandang = shot.n === 1 ? lerp(0.45, 1, u) : shot.n === 14 ? lerp(1, 0.55, u) : 1;
-  const fasePadi = detik < 32.71 ? 'muda' : detik < 40.85 ? 'hijau' : 'kuning';
+  const fasePadi = detik < 32.71 ? 'muda' : detik < 40.85 ? 'hijau' : detik < 43.21 ? 'kuning' : 'muda'; // musim berikutnya padi muda lagi
   const suasana = detik >= 30.96 && detik < 32.71 ? 'sore' : 'siang';
   // Keong: banyak sebelum pivot, menyusut setelah bebek bekerja.
   const skalaKeong = detik < 21 ? 1 : detik < 35.86 ? lerp(1, 0.45, (detik - 21) / 14.86) : 0.3;
@@ -248,7 +261,7 @@ export function Adegan({ frame, fps = 30, cahaya = true, komponenKarakter }: Ade
       )}
       <Environment time={detik} fasePadi={fasePadi} suasana={suasana} />
       <BatuJalan posisi={[0, 0, 8.9]} jumlah={9} lebar={16} dalam={1.2} benih={7} />
-      <KandangBebek posisi={KANDANG_POS} rotasiY={KANDANG_ROT} buka={bukaKandang} />
+      <KandangBebek posisi={KANDANG_POS} rotasiY={KANDANG_ROT} skala={KANDANG_SKALA} buka={bukaKandang} />
 
       {/* Petak rusak cokelat seperempat (shot 8): tanah gundul di sudut petak */}
       {shot.n === 8 && (
@@ -281,7 +294,7 @@ export function Adegan({ frame, fps = 30, cahaya = true, komponenKarakter }: Ade
       {/* Pestisida (shot 9): alat semprot di tangan Rian + keong tetap datang */}
       {shot.n === 9 && (
         <group>
-          <AlatSemprotPestisida posisi={[-3.35, 0.36, 6.15]} rotasiY={-2.2} frame={frame} semprot={0.95} />
+          <AlatSemprotPestisida posisi={[-3.58, 0.82, 6.82]} rotasiY={-2.8} frame={frame} semprot={0.95} />
           <KeongMas posisi={[-2.7, 0.22, 4.9]} rotasiY={2.8} skala={1} frame={frame} fps={fps} telur />
           <KeongMas posisi={[-3.1, 0.22, 4.5]} rotasiY={2.2} skala={0.9} frame={frame} fps={fps} />
         </group>
@@ -335,7 +348,7 @@ export function Adegan({ frame, fps = 30, cahaya = true, komponenKarakter }: Ade
       {(shot.n === 18 || shot.n === 22) && (
         <group>
           {[-3.1, -2.35, -1.6].map((x, i) => (
-            <KarungGabah key={i} posisi={[x, 0.36, 7.55]} rotasiY={i * 0.7} isi={1} skala={0.92} />
+            <KarungGabah key={i} posisi={[x, 0.36, 7.0]} rotasiY={i * 0.7} isi={1} skala={0.92} />
           ))}
         </group>
       )}
@@ -345,12 +358,12 @@ export function Adegan({ frame, fps = 30, cahaya = true, komponenKarakter }: Ade
           {Array.from({ length: 20 }, (_, i) => {
             const kolom = i % 5;
             const baris = Math.floor(i / 5);
-            const masuk: Vec3 = [-7.3 + kolom * 0.55 + u * 1.7, 0.36, 5.55 + baris * 0.5];
-            const kumpul: Vec3 = [-6.9 + kolom * 0.58, 0.36, 5.7 + baris * 0.52];
-            const ikut: Vec3 = [-8.3 + kolom * 0.55 + u * 1.25, 0.36, 5.9 + baris * 0.5];
+            const masuk: Vec3 = [-8.15 + kolom * 0.55 + u * 1.55, 0.36 - u * 0.16, 6.8 - u * 1.05 + baris * 0.42];
+            const kumpul: Vec3 = [-6.9 + kolom * 0.58, 0.2, 5.55 + baris * 0.48];
+            const ikut: Vec3 = [-8.9 + kolom * 0.55 + u * 1.25, 0.36, 6.75 + baris * 0.34];
             const pos = shot.n === 19 ? ikut : shot.n === 21 ? masuk : kumpul;
             return (
-              <Bebek key={i} posisi={pos} rotasiY={shot.n === 22 ? 0.35 : 1.35}
+              <Bebek key={i} posisi={pos} rotasiY={shot.n === 22 ? 2.6 : shot.n === 21 ? 1.95 : Math.PI / 2}
                 skala={0.92} frame={frame + i * 5} fps={fps}
                 mode={shot.n === 22 ? 'diam' : 'jalan'} warna={i % 6 === 2 ? '#f3e5c8' : 'putih'} />
             );
